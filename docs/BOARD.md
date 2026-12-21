@@ -211,8 +211,10 @@ The full GPU regression check remains open.
 
 | Id | Item | Status | Claimed |
 |---|---|---|---|
-| SIRA1 | Notebook-local generation and paired ESCI retrieval on both tuned engines | claimed | Codex |
+| SIRA1 | Notebook-local generation and paired ESCI retrieval on both tuned engines | CPU pilot complete, GPU pending | Codex |
 
 Pre-change referee fast at 09fa376 passed 225 with 3 skips. Prediction before runs: both
 expansions improve mean fit nDCG@10 over unexpanded BM25F, falsified by a nonpositive delta.
 Use identical catalogues, query IDs and frozen expansions across engines. No test judgments.
+
+[SIRA pilot and GPU replay](SIRA.md). Referee fast passed 244 with one skip after installing CPU Torch. Eight benchmark tests passed.
