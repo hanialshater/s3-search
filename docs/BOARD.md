@@ -223,7 +223,7 @@ Use identical catalogues, query IDs and frozen expansions across engines. No tes
 
 | Id | Item | Status | Claimed |
 |---|---|---|---|
-| SIRA2 | Freeze title alias rules before inspecting queries, then query expansions before scoring | claimed | Codex |
+| SIRA2 | Freeze title alias rules before inspecting queries, then query expansions before scoring | [CPU results](../colab/poc/README.md) | Codex |
 
 Referee fast passed 244 with 1 skip. Use all 48,639 products, seeded fit query positions
 25–144 (seed 481), no test labels. Test document and query expansion separately and together.
