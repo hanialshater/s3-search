@@ -41,3 +41,27 @@ The 225 previous proposals were split into individual words here, which also
 changes BM25X filtering compared with the earlier phrase lists. For S3 those
 225 rankings have identical nDCG scores in both runs. On the other 15 queries
 S3 mean nDCG changed from 0.36951 to 0.26733.
+
+## Qwen3-Reranker-0.6B CPU replay
+
+Use transformers 4.55.4 and torch 2.6.0 with the expanded candidates saved by
+the S3 command above. With the original ESCI query, score up to 20 titles
+(first 48 tokens each) per batch. Sort by yes minus no logits. Reuse those
+scores to evaluate the top 10 separately, leaving the remaining ranks untouched.
+
+```bash
+OMP_NUM_THREADS=6 MKL_NUM_THREADS=6 python -m colab.assistant.rerank results/assistant/s3-candidates.json results/assistant/margins.jsonl
+```
+
+| Ranking | nDCG@10 | Exact recall@10 | Exact recall@100 |
+|---|---:|---:|---:|
+| Original | .50117 | .44881 | .77564 |
+| Expansion | .50939 | .46270 | .84576 |
+| Rerank 10 | .51445 | .46270 | .84576 |
+| Rerank 20 | .54906 | .50751 | .84576 |
+
+Over 240 development queries, the top-20 gain over expansion was .03967
+(paired bootstrap 95% interval .01511 to .06522). 126 improved, 93 declined.
+248 judged exact hits entered the top ten and 166 left. Judgments are incomplete.
+The 4,783 pairs took 2.421 s median and 2.850 s p99 per query for warm BF16
+reranking only on a shared EPYC 9V74 CPU host. GPU timing remains unverified.
