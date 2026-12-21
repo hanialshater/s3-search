@@ -38,11 +38,22 @@ def dataset():
 
 def read(name):
     p = ROOT / (name + ".jsonl")
-    return (
-        {r["id"]: r for r in map(json.loads, p.read_text().splitlines())}
-        if p.exists()
-        else {}
-    )
+    if not p.exists():
+        return {}
+    # Repair just a truncated final record after a runtime disconnect.
+    with p.open("rb+") as f:
+        out = {}
+        while True:
+            pos = f.tell()
+            line = f.readline()
+            if not line:
+                break
+            if not line.endswith(b"\n"):
+                f.truncate(pos)
+                break
+            row = json.loads(line)
+            out[row["id"]] = row
+        return out
 
 
 def append(name, **row):

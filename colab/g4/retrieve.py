@@ -85,7 +85,7 @@ class Hybrid:
             self.net(**t).last_hidden_state[:, 0].float(), dim=-1
         )
 
-    def lex(self, k, q, expanded):
+    def lex(self, k, q, expanded, allowed=None):
         body = request(
             lambda z: dict(
                 size=100, query=dict(multi_match=dict(self.template, query=z))
@@ -96,14 +96,25 @@ class Hybrid:
             0.3,
             0.1,
         )
+        if allowed is not None:
+            body["query"] = {
+                "bool": {
+                    "must": [body["query"]],
+                    "filter": [{"terms": {"product_id": allowed}}],
+                }
+            }
         h = self.ix.search(body)["hits"]["hits"]
         return [x["_id"] for x in h], [float(x["_score"]) for x in h]
 
     @torch.inference_mode()
-    def search(self, k, q, kind):
+    def search(self, k, q, kind, allowed=None):
+        if allowed is not None:
+            allowed = list(dict.fromkeys(x for x in allowed if x in self.loc))
+            if not allowed:
+                return [], []
         exp = kind != "raw"
         if kind in ("raw", "expanded"):
-            return self.lex(k, q, exp)
+            return self.lex(k, q, exp, allowed)
         v = self.half if kind == "half" else self.v
         if self.stream:
             self.stream.wait_stream(torch.cuda.current_stream())
@@ -112,10 +123,15 @@ class Hybrid:
         ):
             query = self.encode([self.qpre + q], 128)[0].to(v.dtype)
             scores = v @ query
-            b = scores.argsort(descending=True, stable=True)[:100]
+            if allowed is not None:
+                mask = torch.zeros_like(scores, dtype=torch.bool)
+                mask[[self.loc[x] for x in allowed]] = True
+                scores.masked_fill_(~mask, -torch.inf)
+            depth = 100 if allowed is None else min(100, len(allowed))
+            b = scores.argsort(descending=True, stable=True)[:depth]
             sb = scores[b].float()
         if kind != "dense":
-            p, s = self.lex(k, q, kind != "raw_rrf")
+            p, s = self.lex(k, q, kind != "raw_rrf", allowed)
         if self.stream:
             torch.cuda.current_stream().wait_stream(self.stream)
         if kind == "dense":
@@ -129,7 +145,8 @@ class Hybrid:
                 sb,
                 0.5 if kind == "weighted" else None,
             )
-        return [self.ids[i] for i in ids.tolist()], z.tolist()
+        length = len(b) if allowed is not None else 100
+        return [self.ids[i] for i in ids[:length].tolist()], z[:length].tolist()
 
 
 def main():
@@ -163,6 +180,9 @@ def main():
         run("title", title, replay)
         del plain
     hybrid = Hybrid(ds, terms)
+    check = replay[0]
+    allowed = hybrid.ids[100:120]
+    assert set(hybrid.search(check, q[check], "hybrid", allowed)[0]) == set(allowed)
     if not (ROOT / "query.pt").exists():
         queries = torch.cat(
             [
