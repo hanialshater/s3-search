@@ -259,3 +259,9 @@ Keep the previous 0.1 alias field weight, 0.3 query boost and 10% DF ceiling.
 | Id | Item | Status | Claimed |
 |---|---|---|---|
 | SIRA7 | Qwen3-Reranker-0.6B top 20 | [CPU results](../colab/assistant/README.md) | |
+
+## SIRA8 · Dense and hybrid comparisons
+
+| Id | Item | Status | Claimed |
+|---|---|---|---|
+| SIRA8 | Exact dense retrieval, fixed-budget fusion and top-20 Qwen | claimed | Codex 2026-12-21 |
