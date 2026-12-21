@@ -155,6 +155,7 @@ def quality(ds, url, body, n):
 
 def run():
     name = sys.argv[1]
+    fb.ACCEPT_ENCODING = "identity"  # the Rust sampler expects JSON, and S3 does not gzip
     if fb.RATES != sorted(set(fb.RATES)):
         raise ValueError("use strictly increasing offered loads")
     if fb.CLIENT == "native":
@@ -218,6 +219,7 @@ def run():
                     ["git", "rev-parse", "HEAD^{tree}"], text=True
                 ).strip(),
                 "load_client": fb.CLIENT,
+                "encoding": fb.ACCEPT_ENCODING,
                 "dataset": dataset,
                 "products": len(ds.catalogue),
                 "depth": depth,

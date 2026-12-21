@@ -82,3 +82,10 @@ def test_colab_options_do_not_collide_with_profiler():
         ],
         check=True,
     )
+
+
+def test_reject_different_compression_and_interrupted_measurements():
+    a, b = sample(), sample()
+    with pytest.raises(ValueError):
+        compare(a, {**b, "encoding": "identity"})
+    assert "tested_rate_ratio" not in compare(a, {**b, "complete": False})

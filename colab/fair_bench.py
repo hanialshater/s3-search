@@ -136,7 +136,8 @@ def _client_proc(p, n_procs, url, bodies, rate, duration, t0, out_path, cpu):
         recs = []                                           # S6-22s, the steward's amended check: per request, as native
         conn = aiohttp.TCPConnector(limit=0, force_close=False)
         tout = aiohttp.ClientTimeout(total=TIMEOUT_S)
-        async with aiohttp.ClientSession(connector=conn, timeout=tout) as s:
+        headers = {"Accept-Encoding": ACCEPT_ENCODING} if ACCEPT_ENCODING else {}
+        async with aiohttp.ClientSession(connector=conn, timeout=tout, headers=headers) as s:
             async def one(i, due, lag_ms):
                 nonlocal errors, timeouts
                 try:
@@ -399,6 +400,7 @@ def compare_unloaded(url, bodies, runs, limit=None):
     return out
 
 
+ACCEPT_ENCODING = None  # matched.py requests identity for both clients and all servers
 CLIENT = opt("client", "aiohttp")                            # S6-22s: aiohttp (default) or native (colab/loadgen)
 CLIENTS = [c for c in opt("clients", CLIENT).split(",") if c]  # --clients=aiohttp,native,native,aiohttp: ABBA per rate
 assert set(CLIENTS) <= {"aiohttp", "native"}, CLIENTS
@@ -469,7 +471,7 @@ def _load_native(url, bodies, rate, duration, client_cpus, t0):
            _bodies_file(bodies), "--rate", repr(float(rate)), "--duration", repr(float(duration)), "--t0", repr(t0),
            "--threads", str(len(client_cpus)), "--out", out, "--records", rec, "--sample-every", str(SAMPLE_EVERY),
            "--sample-bodies", ",".join(map(str, sorted(SAMPLE_BODIES))), "--samples-dir", SAMPLES,
-           "--timeout", repr(TIMEOUT_S), "--accept-encoding", _aiohttp_accept_encoding()]
+           "--timeout", repr(TIMEOUT_S), "--accept-encoding", ACCEPT_ENCODING or _aiohttp_accept_encoding()]
     if opt("extra-headers", None):                          # e.g. the native front's timers (S6-22s)
         cmd += ["--extra-headers", opt("extra-headers", None)]
     pr = subprocess.Popen(cmd)

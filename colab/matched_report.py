@@ -22,6 +22,7 @@ def compatible(a, b):
     )
     return (
         a.get("profile", "tuned") == b.get("profile", "tuned")
+        and a.get("encoding") == b.get("encoding")
         and a.get("warm", "1") == b.get("warm", "1")
         and all(a[k] == b[k] for k in keys)
         and a["quality"]["per_query"].keys() == b["quality"]["per_query"].keys()
