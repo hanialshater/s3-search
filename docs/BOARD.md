@@ -206,3 +206,13 @@ M3 verification at 0d04131 passed referee fast (226 passed, 2 skipped), the CPU 
 The CPU suite covered engine/tests, dataplane/tests and serving/tests except test_gpu_process.py
 and test_workers.py because this runner denies Unix sockets. See [the writer comparison](MATCHED.md).
 The full GPU regression check remains open.
+
+## SIRA development experiment
+
+| Id | Item | Status | Claimed |
+|---|---|---|---|
+| SIRA1 | Notebook-local generation and paired ESCI retrieval on both tuned engines | claimed | Codex |
+
+Pre-change referee fast at 09fa376 passed 225 with 3 skips. Prediction before runs: both
+expansions improve mean fit nDCG@10 over unexpanded BM25F, falsified by a nonpositive delta.
+Use identical catalogues, query IDs and frozen expansions across engines. No test judgments.
