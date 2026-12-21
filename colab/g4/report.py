@@ -35,7 +35,11 @@ def main():
             delta=diff.mean(),
             low=low,
             high=high,
-            stage="rerank" if rerank else "retrieval",
+            stage=(
+                "rerank"
+                if rerank
+                else ("end-to-end" if tag.startswith("live_") else "retrieval")
+            ),
         )
         total = [d[k]["ms"] + (base[k]["ms"] if rerank else 0) for k in keys]
         row.update(

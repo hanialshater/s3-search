@@ -38,7 +38,7 @@ def index(ds, plain=False):
 
 class Hybrid:
     def __init__(self, ds, terms):
-        from transformers import AutoModel, AutoTokenizer
+        from transformers import AutoModel, AutoTokenizer, __version__
 
         self.ids = ds.catalogue.product_id.tolist()
         self.loc = {p: i for i, p in enumerate(self.ids)}
@@ -52,7 +52,10 @@ class Hybrid:
         self.tok = AutoTokenizer.from_pretrained(path, revision=rev)
         self.net = (
             AutoModel.from_pretrained(
-                path, revision=rev, reference_compile=False, torch_dtype=torch.bfloat16
+                path,
+                revision=rev,
+                torch_dtype=torch.bfloat16,
+                **({"reference_compile": False} if __version__.startswith("4.") else {})
             )
             .eval()
             .to(DEV)
