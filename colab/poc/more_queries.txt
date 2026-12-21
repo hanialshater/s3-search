@@ -1,0 +1,120 @@
+0|electrical cable|ungrounded wire
+1|kindergarten|number tracing|handwriting practice
+2
+3|red lead|mechanical pencil
+4|cozy outerwear|checkered
+5|audio system|loudspeaker
+6|rust prevention|tufglide|corrosion protection
+7|matching bracelets|beaded|compass charm
+8|bookbag|rucksack
+9|bathtub scrubber|bathmagic
+10
+11|film|motion picture
+12|lightning earphones|earpods
+13|frying pan cover|pan lid
+14|area rug|children carpet
+15|notebook sleeve|protective shell
+16|full length mirror|floor mirror
+17|toiletry containers|travel size
+18|kids outerwear|wool jacket
+19|gmorning gnight|little pep talks
+20|smart speaker holder|wall bracket
+21|twin mattress foundation|headboard free
+22|grey|ladies knitwear|pullover
+23|saschafitness|sascha fitness
+24|large standing vase|home decor
+25|baby swim hat|sun hat
+26|protective cover|phone shell
+27|pittsburgh|sleepwear|lounge bottoms
+28|adjustable|rashguard|swim shirt
+29|frameless mirror|unframed
+30
+31|reclining|lie flat
+32|sequin dress|sequined gown
+33|asus zenfone
+34|floral timepiece
+35|car stereo|head unit
+36|playstation|sony
+37|replacement battery pack|leaf blower
+38|children recipes|cooking book
+39|infant gift basket|fillers
+40
+41|mens slippers|indoor footwear
+42|womens apparel|ladies fashion
+43|automatic watch winding
+44|apple iphone pro max
+45|pots and pans|cooking set
+46|glass ceramic|electric cooktop
+47|general electric|range control knobs
+48|galaxy|screen guard
+49|notebook computer|laptop
+50|packing boxes|cardboard cartons
+51|extension wand|vacuum attachment
+52|wheeled tote bag|rolling shopper
+53|run forrest run|tee
+54
+55|nissan titan|wheel arch extensions
+56|folding clipboard
+57|gray|wall art|room decoration
+58|go fish|playing cards
+59|paintball ammunition|single use
+60|force recon
+61|road cycling|wheelset
+62|wine glasses|stemware
+63|peppa pig|shoe charms
+64|workbench|woodworking press
+65|spider man|superhero outfit|kids
+66|mesh lid|fish tank screen
+67|toddler|one piece playsuit
+68|drum case|rigid shell
+69|matt damon|movie
+70|masonry bit|hex shank
+71|salicylic acid|body cleanser
+72|samsung|usb type c|charging cable
+73|belt bag|fanny pack
+74|extra large|rectangular baking mold
+75|memory upgrade|laptop memory
+76|gaming room decorations
+77|room lighting|led lamp
+78|anime collectible|figurine
+79|forced induction|blower
+80|lightbulb|led lamp
+81|sleepwear|nightshirt
+82|dc superheroes|toy figures
+83|children dinnerware
+84|protective cover|apple smartphone
+85|chapter three|parabellum
+86|ceiling fixture|panel light
+87|erotic books|erotica
+88|back support|lumbar belt
+89|chainsaw|carb repair
+90|central air conditioning|air conditioner
+91|long johns|base layer|kids
+92|dishwasher rinse agent|drying aid
+93|ford explorer|coolant outlet
+94|teenage girls|xmas presents
+95|puzzle|jigsaw
+96|beer tap|sealing washers
+97|gelatin moulds|jello
+98|one ml|needleless
+99|rain jacket|ladies outerwear
+100|coin bank|savings
+101|watch strap|wristband
+102|fruit leather|fruit rolls
+103|dwyane wade|basketball tee
+104|portable blender
+105|no carve|pumpkin decorating kit
+106|infant bath seat|bath support
+107|colbert show|kitchen apron
+108|green house|garden grow house
+109|rearview|rear view mirror
+110|insoles|shoe inserts
+111|quilt measuring|patchwork ruler
+112|graphics tablet|digital art tablet
+113
+114|k cups|decaffeinated tea pods
+115|decorative cushions|accent pillows
+116|phone clutch|wrist strap purse
+117|adult intimacy
+118|nutrichopper|vegetable cutter
+119|roald dahl|movie
