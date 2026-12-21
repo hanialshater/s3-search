@@ -60,3 +60,22 @@ done
 Per-query metrics are written under results/poc. Use colab.matched_report.interval on
 the per-query scores to compare any pair. The initial unigram filter was populated in
 one batch. Larger orders used chunks of 4,096 to reduce temporary memory.
+
+## Warm serial latency
+
+[Colab notebook](https://colab.research.google.com/github/hanialshater/s3-search/blob/154b66dfe620a31ffc7d57ef0c28c185f053c301/colab/S3-SIRA-Live.ipynb) · [Measured CPU percentiles in ms](latency.csv)
+
+Set SIRA_ROUNDS=10 for the s3 and opensearch replay commands above. On this shared
+AMD EPYC 9V74 CPU host each engine ran separately with eight CPUs available to the
+service. OpenSearch used a 1 GB heap. Each original or enriched index received both
+quality passes first. For ten rounds we shuffled original and cached requests across
+the 120 queries, one outstanding at a time. This gives 1,200 observations per cell.
+The client timed expansion lookup, request construction, a fresh loopback HTTP
+connection, top-100 retrieval and JSON decoding. Cached refers to a local dictionary
+of filtered expansion terms. Search still runs. Aliases indicates document expansion.
+The percentiles describe this run only. The queries repeat, the indexes run sequentially
+and this does not establish capacity, tail latency under load or latency at matched quality.
+
+The live mode replaces the query proposals with local Qwen output and adds one fresh
+model call per query per engine and index to measure actual miss latency. Full mode
+also generates document proposals offline. Neither GPU mode was measured on this host.

@@ -234,4 +234,4 @@ Keep the previous 0.1 alias field weight, 0.3 query boost and 10% DF ceiling.
 
 | Id | Item | Status | Claimed |
 |---|---|---|---|
-| SIRA3 | Separate live and cached expansion latency in Colab | claimed | Codex 2026-12-21 |
+| SIRA3 | Separate live and cached expansion latency in Colab | [CPU replay](../colab/poc/README.md#warm-serial-latency), GPU pending | |
