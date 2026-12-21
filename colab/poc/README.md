@@ -94,3 +94,24 @@ and reviewed 60 additional products sampled from rule misses with seed 2026. Ind
 proposals were supplied for 53. Of 33,127 products with proposals, 25,694 kept at least
 one alias. Of 225 queries with proposals, 224 changed on each index. No model generated
 unique descriptions for the entire catalogue. Treat the results as exploratory.
+
+### CPU phrase experiment on the 240-query replay
+
+[20 runs and paired contrasts](paired-240.csv). The first 20 rows compare each arm
+with its own baseline. The rest isolate phrase order, adding document terms to
+expanded queries, and the difference between the two expanded HTTP engines.
+Each delta subtracts the reference. Intervals use 10,000 paired query bootstrap
+draws with seed 42, sorted numeric query IDs and unadjusted 2.5/97.5 percentiles.
+Recall refers to exact Recall@100 and nDCG to nDCG@10.
+
+The 12 new BM25X runs used the pinned Rust extension on CPU with four Rayon threads.
+The eight S3 and OpenSearch results come from the earlier embedded run with identical
+inputs. BM25X uses concatenated fields and different filtering and scoring. Only
+comparisons within BM25X isolate a change in maximum phrase order, which also
+affects candidate filtering. With both expansions, going from unigrams to order four
+changed nDCG by -0.0223 and recall by +0.0043. The recall interval includes zero.
+These results cover frozen proposals and development queries only.
+
+Of 26 upstream Python binding tests, 25 passed. The concurrent indexing timing test
+test_releases_gil missed its speedup threshold on two runs. No throughput inference
+is made from this experiment.
