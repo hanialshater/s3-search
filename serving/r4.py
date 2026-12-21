@@ -61,14 +61,12 @@ _I64 = struct.Struct("<q")
 def search_head(p: bytes):
     """``(id, name)`` of a type-1 payload as serving/binproto.py's ``search_head`` reads it (a name cut short by the
     payload's end is cut, as a slice is), or None where that raises (a head under 11 bytes, a name not UTF-8)."""
-    if len(p) < 11:
-        return None
-    id_ = struct.unpack_from("<Q", p, 1)[0]
-    n = struct.unpack_from("<H", p, 9)[0]
+    from . import binproto
     try:
-        return id_, bytes(p[11:11 + n]).decode()
-    except UnicodeDecodeError:
+        return binproto.search_head(p)
+    except (struct.error, UnicodeDecodeError):
         return None
+
 
 
 class _PyConn:

@@ -229,31 +229,21 @@ class _BinConn(_Conn):
         self.proto = proto
         super().__init__(sock)
 
-    def _bytes(self, msg) -> bytes:
-        from . import hostpath
-        hp = _hostpath()
-        if hp is not None and self.proto == 1:                  # S3_HOSTPATH: the module writes the frames
-            return hp.reply(msg[1] if msg[0] == "multi" else [msg])
-        return hostpath.reply_frame(msg, self.proto)
-
     def _writer(self) -> None:
         while True:
             msg = self.out.get()
             if msg is None:
                 return
             try:
-                if self.proto == 3:                             # S3B3: the batch's replies as one kind 4 frame
-                    from . import binproto
-                    msgs = msg[1] if msg[0] == "multi" else [msg]
-                    hp = _hostpath()                            # R3c: s3_hostpath's Rust writer, guarded
-                    data = hp.batch4(msgs) if hp is not None else binproto.batch4(msgs)
-                    with self.lock:
-                        self.sock.sendall(data)
-                    _account("writer")
-                    continue
-                parts = msg[1] if self.proto == 2 and msg[0] == "multi" else [msg]
-                for m in parts:                                 # S3B2: one send per reply, as it is ready
-                    data = self._bytes(m)
+                # S3B2 streams individual replies. S3B1 and S3B3 write the entire batch.
+                if self.proto == 2:
+                    from . import hostpath
+                    for part in msg[1] if msg[0] == "multi" else [msg]:
+                        data = hostpath.reply_frame(part, 2)
+                        with self.lock:
+                            self.sock.sendall(data)
+                else:
+                    data = _bin_bytes(msg, self.proto)
                     with self.lock:
                         self.sock.sendall(data)
             except OSError:
