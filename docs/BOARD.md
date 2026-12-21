@@ -264,4 +264,4 @@ Keep the previous 0.1 alias field weight, 0.3 query boost and 10% DF ceiling.
 
 | Id | Item | Status | Claimed |
 |---|---|---|---|
-| SIRA8 | Exact dense retrieval, fixed-budget fusion and top-20 Qwen | claimed | Codex 2026-12-21 |
+| SIRA8 | Exact dense retrieval, fixed-budget fusion and top-20 Qwen | done | Codex 2026-12-21 |

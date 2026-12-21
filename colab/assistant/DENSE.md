@@ -6,6 +6,30 @@ The queries and aggregate results have been seen before. Treat differences as
 exploratory. The referee assigns zero gain to unjudged products, which can penalize
 systems that retrieve different candidates.
 
+## Results
+
+| Retriever | nDCG@10 | + Qwen | Exact R@10 | + Qwen | Exact R@100 |
+|---|---:|---:|---:|---:|---:|
+| S3 BM25F | 0.50117 | 0.51421 | 0.44881 | 0.46952 | 0.77564 |
+| Expanded S3 | 0.50939 | 0.54906 | 0.46270 | 0.50751 | 0.84576 |
+| DenseOn | 0.52529 | 0.54744 | 0.46930 | 0.50592 | 0.79210 |
+| S3 + DenseOn | 0.53926 | 0.54360 | 0.48583 | 0.50114 | 0.83014 |
+| Expanded S3 + DenseOn | 0.56003 | 0.55574 | 0.50671 | 0.51612 | 0.85537 |
+
+Against expanded S3, DenseOn added 110 judged exact pairs on 46 queries.
+Keeping the whole union (160.5 IDs on average) covered 89.06% of exact
+matches on a macro basis. At depth 100, fusion added 76 and displaced 36.
+The paired 95% interval for the net gain spans −0.91 to +2.72 percentage points.
+Against unexpanded S3, fusion added 150 and displaced 21, gaining 5.45 points
+(95% interval +3.43 to +7.57). Reranking leaves Recall@100 unchanged.
+
+See [quality](dense/quality.csv), [paired nDCG changes](dense/paired.csv),
+[complementary recall](dense/complement.csv), [dense build and search](dense/cost.csv)
+and [component latency](dense/latency.csv). S3 timings include local HTTP and
+response parsing for three rounds. Cached terms exclude generation. The reranker
+timing is a separate top-20 pass on expanded S3. Scores shared across systems
+do not measure the latency of a live hybrid request.
+
 ## Reproduction
 
 Use the repository's ESCI CPU environment with torch 2.6.0 and transformers

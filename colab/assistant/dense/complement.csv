@@ -1,0 +1,3 @@
+lex,dense,lex_recall,dense_recall,union_recall,net,low,high,fused_recall,union_size,overlap,dense_only,lex_only,queries_with_new,promoted,displaced,net_full_lists,wins,losses
+bm25,denseon,0.7756428,0.7921045,0.8557591,0.0544959,0.0342669,0.0756928,0.8301387,158.0833333,37.4333333,196,122,65,150,21,0.0524221,52,11
+expanded,denseon,0.8457576,0.7921045,0.8906050,0.0096089,-0.0090892,0.0272250,0.8553665,160.5416667,39.0541667,110,174,46,76,36,0.0096491,39,19
