@@ -197,6 +197,12 @@ GPU results and production speedups remain open until measured.
 
 | Id | Item | Status | Claimed |
 |---|---|---|---|
-| M3 | Retire the opt-in R4 loop, preserve default serving and verify parity | claimed | Codex |
+| M3 | Retire the opt-in R4 loop, preserve default serving and verify parity | CPU checked, GPU pending | Codex |
 
 Before M3, referee fast passed 226 with 2 skips. Keep all three wire protocols and the native host path.
+
+M3 verification at 0d04131 passed referee fast (226 passed, 2 skipped), the CPU suite
+(748 passed, 32 skipped), five native frontend tests and five matched benchmark tests.
+The CPU suite covered engine/tests, dataplane/tests and serving/tests except test_gpu_process.py
+and test_workers.py because this runner denies Unix sockets. See [the writer comparison](MATCHED.md).
+The full GPU regression check remains open.

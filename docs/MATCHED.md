@@ -1,6 +1,6 @@
 # What does S3 serve at equal quality?
 
-[Open the Colab notebook](https://colab.research.google.com/github/hanialshater/s3-search/blob/75de5e39856935e0492c60a5db704f47d968c6d6/colab/S3-Matched.ipynb) · [Local measurements](matched-results.json)
+[Open the Colab notebook](https://colab.research.google.com/github/hanialshater/s3-search/blob/3989ef9e8c95343078955b6a6bb3b5b9e4bdd31b/colab/S3-Matched.ipynb) · [Local measurements](matched-results.json)
 
 ## Scope
 
@@ -87,7 +87,7 @@ S3 passed through 100 QPS (57.53 and 55.52 ms p99) and missed at 200 QPS (687.11
 The host is noisy and p99 for 50 queries is close to the slowest request. No speedup or cost ratio
 is supported. A longer run on isolated hardware with a lower starting rate is required.
 
-## Cleanup and checks
+## First cleanup through c3a0026
 
 The native frontend and Python extension now include one Rust implementation of Python-style float
 formatting. The default writer reuses the same binary encoder as the Rust loop for S3B1 and S3B3.
@@ -108,6 +108,41 @@ No feature flag, externally visible protocol, or GPU kernel was removed. The pro
 * The notebook checks equal ranked IDs and scores on the quality sample and requires at least three
   repeats for the load comparison. It flags a lower passing rate or more than 5% higher median p99
   at the baseline's highest passing point. This GPU check remains open.
+
+## Serving cleanup through 0d04131
+
+Compared with ebaf66a, the engine, native code, serving and data plane went from 20,448 to
+19,156 physical Python and Rust lines excluding test directories and benchmark scripts. Including
+tests, tooling and experiments, the repository went from 47,386 to 45,224 Python and Rust lines.
+The cumulative reduction in runtime sources since 575ddcd is 1,388 lines.
+
+The optional R4 loop, its Python stand-in, loop-specific tests and two experiment drivers were retired.
+Remove S3_SERVING_R4 and S3_SERVING_R4_ENCODE from old launch scripts. Code importing
+s3_hostpath.Loop requires the earlier revision. All three binary protocols, the native frontend,
+the Rust host path, the default queue and GPU kernels remain. The serial and pipelined replay now
+compares Python and Rust S3B3 writers. The refresh test reads hits via the actual wire encoder.
+Removed undocumented helpers with no internal callers include encoder_names, hist_count,
+Backend.accumulator and IndexState.tombstone. IndexState.delete now performs incremental deletion directly.
+
+### S3B3 writer check
+
+The first removal-only build showed variable CPU timing, including a slower faceted case. The final
+writer reuses validated column keys and ID width and appends populated sort columns directly.
+The table compares release wheels from 183468e and e954989 on the same pinned CPU, with no test
+suite running. Inputs came from native/s3_hostpath/bench_batch4_phases.py with NumPy seed 42.
+Four batches per case produced identical bytes. Each round timed five passes over those batches
+per build, alternating which build went first for 32 rounds. Values are median thread CPU microseconds
+per reply. The last column is the median change within paired rounds.
+
+| Reply | Batch | Before | After | Paired change |
+|---|---:|---:|---:|---:|
+| 2,000 hits | 10 | 90.25 | 87.54 | −3.9% |
+| 2,000 hits | 64 | 102.36 | 102.28 | −2.4% |
+| 10 hits with facets | 10 | 15.78 | 12.30 | −10.9% |
+| 10 hits with facets | 64 | 20.61 | 18.20 | −6.1% |
+
+These local measurements cover only serialization. GPU throughput and p99 remain unverified.
+The notebook pins 0d04131 and compares it with 575ddcd. Use full mode for the regression check.
 
 ## Replay commands
 
