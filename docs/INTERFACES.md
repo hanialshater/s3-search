@@ -878,32 +878,7 @@ ingest, validate and enrich changes, build a segment from the store, load an `In
       so independent of the process's FP mode). Such a value is returned as `0.0` or `-0.0` on every reply kind and
       protocol. Normal values are unchanged bit for bit, and ranking is unaffected: the flush runs on the returned
       hits after the top-k. The writers, `binproto.batch4` and `s3_hostpath.batch4`, do no flushing of their own.
-  - **R4: the connections in Rust (opt-in, S6-41; `S3_SERVING_R4=1`, `stub` for the Python stand-in; default 0).**
-    - After a native front's 4-byte magic, the GPU process hands its socket to `s3_hostpath.Loop` (`serving/r4.py`
-      holds the contract). Rust threads read the frames, queue the searches with their enqueue times, hold the calls,
-      write the load slot and send the replies, waiting without the GIL. The wire format is unchanged.
-    - The batch loop takes its batches from the Loop and runs them as before. Each front's replies are encoded at the
-      batch's end as that protocol's writer encoded them, then sent by the Loop. A pickle connection keeps its Python
-      reader and shares the Loop's queue.
-    - A frame whose head cannot be read closes its connection, as before. The GPU process writes `r4-<j>.json` in the
-      state directory: the Loop's name and, every 5 s, its counters (with its reader and writer threads' CPU), the
-      host path's summary and the server's own R4 counts (replies it could not encode, items and calls of connections
-      already closed, refused connections). The 5 s log shows the Loop's CPU as a share of a core.
-    - Shutdown closes the Loop: no new connection or frame, each writer sends what it has queued, then every socket
-      closes (up to 2 s). Closed connections are forgotten; a call that arrives for one is logged and not run.
-    - R4 without `S3_HOSTPATH=1` is allowed but warned: each frame's JSON is then parsed in the batch loop's thread.
-    - **R4c (S6-42):** the replies are encoded on one encoder thread per GPU process (`S3_SERVING_R4_ENCODE=thread`,
-      the default under R4), so encoding overlaps the next batch's GPU work as the Python writers' did; the batch
-      loop hands each front's replies over once per batch, and one FIFO keeps each connection's order.
-      `S3_SERVING_R4_ENCODE=inline` encodes in the batch thread at the batch's end (R4 as first built; plat-m40 found
-      that thread then at about 98% of a core and p99 1.3 to 1.7 times worse). `r4-<j>.json` records the mode and the
-      encoder's counts (`encoded`, `encode_queue_max`); the 5 s log's thread CPU has an `encoder` share.
-    - **R4d (S6-43, `S3_SERVING_R4_ENCODE=rust`, opt-in):** the encoder thread as R4c, and an S3B3 connection's kind 4
-      frame split in two. `Loop.send_batch4` reads the replies under the GIL (each record's meta, the hit columns copied
-      out of their buffers, the response shell; every limit of the layout checked), and the Loop's writer thread lays
-      the frame out without the GIL. The bytes are `s3_hostpath.batch4`'s (held to golden4 and `binproto.batch4`). It
-      needs `S3_HOSTPATH=1` with the Rust writer (otherwise it behaves as `thread`, logged). A batch the Rust writer
-      refuses gets the Python writer's bytes, counted as the host path's batch4 fallbacks.
+  - The experimental R4 socket loop was retired. Remove S3_SERVING_R4 and S3_SERVING_R4_ENCODE from old launch scripts. The native front and S3_HOSTPATH remain supported.
   - **Readiness:** a front's `/readyz` asks every GPU process. It is ready when all are, and reports `fronts`,
     `gpu_processes`, `gpu_ready` and `worker`.
   - **Checked:** `serving/tests/test_gpu_process.py`, against a single process, real engine, toy dataset:

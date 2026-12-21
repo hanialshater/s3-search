@@ -663,10 +663,10 @@ fn ok_reply(ctx: &Ctx, msg: &Bound<PyAny>, rows: &mut Vec<Row>) -> PyResult<Rec>
 //
 // `batch4` is `collect` then `frame`. `collect` reads the Python objects: each reply's meta, its columns (copied out of
 // the numpy buffers) and its response shell, and checks every limit the layout has, so `frame` cannot fail. `frame`
-// touches no Python object: the Loop's writer thread runs it without the GIL (`Loop.send_batch4`, R4d).
+// touches no Python objects. The phase benchmark can run it without the GIL.
 
 /// One batch's replies, collected under the GIL: what `frame` lays out.
-pub struct Collected {
+struct Collected {
     recs: Vec<Rec>,
     rows: Vec<Row>,
 }
@@ -699,7 +699,7 @@ fn shared_keys(rows: &[Row]) -> Vec<(usize, u8)> {
 }
 
 /// The GIL-held part of `batch4`: every reply's meta, columns and shell, and the layout's limits checked.
-pub fn collect<'py>(py: Python<'py>, msgs: &Bound<'py, PyAny>, ctx: &Bound<'py, PyTuple>) -> PyResult<Collected> {
+fn collect<'py>(py: Python<'py>, msgs: &Bound<'py, PyAny>, ctx: &Bound<'py, PyTuple>) -> PyResult<Collected> {
     let ctx = make_ctx(py, ctx)?;
     let mut recs: Vec<Rec> = Vec::new();
     let mut rows: Vec<Row> = Vec::new();
@@ -747,7 +747,7 @@ pub fn collect<'py>(py: Python<'py>, msgs: &Bound<'py, PyAny>, ctx: &Bound<'py, 
 
 /// The kind 4 frame (its u32 length, then the payload) for a collected batch: no Python object, no failure. Laid out
 /// in one buffer; every 8-byte alignment is of the payload's offset, as binproto.batch4's pad8.
-pub fn frame(c: &Collected) -> Vec<u8> {
+fn frame(c: &Collected) -> Vec<u8> {
     let (recs, rows) = (&c.recs, &c.rows);
     let w = rows.iter().map(|r| r.w0).max().unwrap_or(1).max(1);
     let h_total: usize = rows.iter().map(|r| r.h).sum();
@@ -873,7 +873,7 @@ pub fn batch4<'py>(py: Python<'py>, msgs: &Bound<'py, PyAny>, ctx: &Bound<'py, P
 }
 
 /// R4d's split, for the tests and the phase bench: `(batch4's bytes, ns in collect (GIL held), ns in frame (no GIL
-/// needed))`. The frame is laid out here with the GIL released, as the Loop's writer does.
+/// needed))`. The frame is laid out here with the GIL released.
 #[pyfunction]
 pub fn batch4_split<'py>(py: Python<'py>, msgs: &Bound<'py, PyAny>, ctx: &Bound<'py, PyTuple>)
                          -> PyResult<(Bound<'py, PyBytes>, u64, u64)> {

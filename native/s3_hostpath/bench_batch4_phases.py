@@ -17,7 +17,7 @@ The replies are shaped like the engine's (hits="columns", ids="bytes"; serving/g
 Batches of 10 and 64 replies (plat-m40's R4 batches were 10 to 12). The Python reference writer
 (serving.binproto.batch4) and flush_response are timed beside it.
 
-R4d (``_native.batch4_split``, what ``Loop.send_batch4`` does): the GIL-held part ("collect": meta, columns, shell and
+``_native.batch4_split``: the GIL-held part ("collect": meta, columns, shell and
 the layout's limits) timed apart from the frame laid out with the GIL released; its bytes are checked equal to
 batch4's. Prints and writes JSON.
 """

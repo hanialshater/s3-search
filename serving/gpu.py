@@ -30,13 +30,6 @@ of the batch fails with that error instead of retrying each.
 **Writes.** Calls (writes, admin, GET routes) run on one call thread, one at a time, next to the batch loop: an
 ``Index`` write is copy-on-write and ``search_batch`` reads its state once (§5), so a batch that starts after a call
 returns sees it. The front answers the write only after this process has applied it.
-
-**R4** (``S3_SERVING_R4=1``, opt-in; ``stub`` for its Python stand-in; serving/r4.py): a native front's connection is
-handed, after its 4-byte magic, to a ``Loop`` (``s3_hostpath.Loop``, Rust) whose threads read its frames, queue the
-searches, hold the calls and write the replies, waiting without the GIL. The batch loop takes its batches from the
-Loop (``_collect``) and runs them exactly as below; each front's replies are encoded at the batch's end as that
-protocol's writer encoded them (``_R4Conn``) and handed to the Loop's writer. A pickle connection keeps its Python
-reader and enters the same queue as a token. The default (0) leaves this loop untouched.
 """
 from __future__ import annotations
 
@@ -80,11 +73,11 @@ def _account(kind: str) -> None:
     THREAD_CPU[(kind, threading.get_ident())] = time.thread_time()
 
 
-ACCOUNT_EVERY = 32          # R4a: a reader records its CPU time every 32 frames (the 5 s log lags by at most that)
+ACCOUNT_EVERY = 32          # a reader records its CPU time every 32 frames (the 5 s log lags by at most that)
 
 
 class _BatchQueue:
-    """R4a: the requests waiting for the batch loop, a deque under one condition variable. The batch loop takes a
+    """the requests waiting for the batch loop, a deque under one condition variable. The batch loop takes a
     whole batch in one lock hold; a queue.Queue took one lock and one condition round per item. ``put`` and ``qsize``
     are queue.Queue's; ``take`` is ``_collect``'s rule: the first item (waiting up to ``first_timeout``), then whatever
     is queued up to ``mb``, then, with a ``wait``, arrivals until ``wait`` after the first item or the batch is full."""
@@ -267,164 +260,6 @@ def _bin_bytes(msg, proto: int) -> bytes:
     return hostpath.reply_frame(msg, 1)
 
 
-def _r4_encode_mode() -> str:
-    """R4c: where R4 encodes the replies. ``thread`` (the default under R4): one encoder thread per GPU process, so the
-    encoding overlaps the next batch's GPU work as the Python writers' did (plat-m40: inline encoding moved the writers'
-    ~23% of a core into the batch thread, which then ran at ~98% of a core and lost that overlap). ``inline``: at the
-    batch's end, in the batch thread (R4 as first built). ``rust`` (R4d): the encoder thread, and an S3B3 connection's
-    kind 4 frame split in two: its replies collected under the GIL (meta, the columns copied out, the shell;
-    ``Loop.send_batch4``), the frame laid out by the Loop's writer thread without it; the same bytes as batch4."""
-    mode = os.environ.get("S3_SERVING_R4_ENCODE", "thread").strip() or "thread"
-    if mode not in ("thread", "inline", "rust"):
-        raise ValueError(f"S3_SERVING_R4_ENCODE={mode!r}: thread, inline or rust")
-    return mode
-
-
-def _r4d_ctx():
-    """R4d: s3_hostpath's batch4 context when the Rust kind 4 writer is what S3B3 uses (S3_HOSTPATH=1 and
-    S3_HOSTPATH_BATCH4 not 0), else None (the frame is then written as today)."""
-    hp = _hostpath()
-    impl = getattr(hp, "impl", None)
-    if impl is None or not hasattr(impl, "_ctx") or os.environ.get("S3_HOSTPATH_BATCH4", "1") == "0":
-        return None
-    return impl._ctx()
-
-
-class _R4Encoder:
-    """R4c: one thread that encodes every front's replies and hands the bytes to the Loop. One FIFO for all the
-    connections keeps each connection's order (the batch loop's and the call thread's puts in the order they were
-    made). The batch loop's handoff is one append per front per batch."""
-
-    def __init__(self, counts: dict):
-        self._d: deque = deque()
-        self._c = threading.Condition(threading.Lock())
-        self._stopping = False
-        self.counts = counts
-        counts.setdefault("encoded", 0)
-        counts.setdefault("encode_queue_max", 0)
-        self._t = threading.Thread(target=self._run, name="gpu-r4-encode", daemon=True)
-        self._t.start()
-
-    def put(self, conn, msg) -> None:
-        with self._c:
-            self._d.append((conn, msg))
-            if len(self._d) > self.counts["encode_queue_max"]:
-                self.counts["encode_queue_max"] = len(self._d)
-            self._c.notify()
-
-    def qsize(self) -> int:
-        return len(self._d)
-
-    def _run(self) -> None:
-        n = 0
-        while True:
-            with self._c:
-                while not self._d and not self._stopping:
-                    self._c.wait()
-                if not self._d:
-                    return
-                work = list(self._d)
-                self._d.clear()
-            for conn, msg in work:
-                conn.send_now(msg)
-            self.counts["encoded"] += len(work)
-            n += 1
-            if n % ACCOUNT_EVERY == 1:
-                _account("encoder")
-
-    def stop(self, timeout: float) -> bool:
-        """Encode and hand over what is queued, then end; True when it finished within ``timeout``."""
-        with self._c:
-            self._stopping = True
-            self._c.notify()
-        self._t.join(timeout)
-        return not self._t.is_alive()
-
-
-class _R4Conn:
-    """R4: a native front's connection owned by the Loop. ``put`` encodes the message as ``_BinConn``'s writer did and
-    queues the bytes on the Loop's writer thread, which sends them without the GIL: on the encoder thread (R4c,
-    ``encoder`` set) or where ``put`` is called (the batch loop at a batch's end, or the call thread). An encoding error
-    closes the connection (a writer thread's exception ended its sends before) and is counted; it never stops the
-    batch loop."""
-    __slots__ = ("loop", "cid", "proto", "counts", "encoder", "rust")
-
-    def __init__(self, loop, cid: int, proto: int, counts: dict | None = None, encoder: "_R4Encoder | None" = None,
-                 rust: bool = False):
-        self.loop, self.cid, self.proto, self.encoder = loop, cid, proto, encoder
-        self.rust = rust and proto == 3 and hasattr(loop, "send_batch4")   # R4d: the frame laid out by the Loop
-        self.counts = counts if counts is not None else {"encode_errors": 0}   # the server's, in r4-<j>.json
-
-    def put(self, msg) -> None:
-        if self.encoder is not None:
-            self.encoder.put(self, msg)
-        else:
-            self.send_now(msg)
-
-    def send_now(self, msg) -> None:
-        if self.rust:
-            ctx = _r4d_ctx()
-            if ctx is not None:
-                hp = _hostpath()
-                msgs = msg[1] if msg[0] == "multi" else [msg]
-                hp.batch4_frames += 1                             # the host path's counts, as its batch4 keeps them
-                try:
-                    self.loop.send_batch4(self.cid, msgs, ctx)
-                    self.counts["r4d_frames"] = self.counts.get("r4d_frames", 0) + 1
-                    return
-                except Exception:  # noqa: BLE001 - what batch4 does not take: the Python writer's bytes, as its guard
-                    hp.fallbacks += 1
-                    hp.batch4_fallbacks += 1
-                    self.counts["r4d_fallbacks"] = self.counts.get("r4d_fallbacks", 0) + 1
-                    from . import binproto
-                    try:
-                        data = binproto.batch4(msgs)
-                    except Exception:  # noqa: BLE001
-                        self.counts["encode_errors"] += 1
-                        log.exception("R4: encoding a reply for connection %d failed; closing it", self.cid)
-                        self.loop.close_conn(self.cid)
-                        return
-                    self.loop.send(self.cid, data)
-                    return
-        try:
-            data = _bin_bytes(msg, self.proto)
-        except Exception:  # noqa: BLE001 - never lose the batch loop to one front's reply
-            self.counts["encode_errors"] += 1
-            log.exception("R4: encoding a reply for connection %d failed; closing it", self.cid)
-            self.loop.close_conn(self.cid)
-            return
-        self.loop.send(self.cid, data)
-
-    def close(self) -> None:
-        self.loop.close_conn(self.cid)
-
-
-class _R4Queue:
-    """R4: ``GpuServer.q`` over the Loop. A pickle connection's reader puts its ``_Item`` here: it waits in a dict
-    under a token, and the token joins the Loop's queue, so the frames and the Python front's requests share one
-    queue in arrival order."""
-
-    def __init__(self, loop):
-        self.loop = loop
-        self.items: dict = {}
-        self._tokens = iter(range(1, 1 << 62))
-        self._lock = threading.Lock()
-
-    def put(self, item) -> None:
-        with self._lock:
-            tok = next(self._tokens)
-        self.items[tok] = item
-        self.loop.push_py(tok)
-
-    def qsize(self) -> int:
-        return self.loop.qsize()
-
-
-def _r4_loop_class():
-    from .r4 import load
-    return load()
-
-
 _HOSTPATH: list = []
 
 
@@ -468,8 +303,8 @@ def _search_batch(index, requests: list) -> tuple[list, bool]:
 class GpuServer:
     def __init__(self, app, sock_path: str, index: int = 0, state_dir: str | None = None):
         self.app, self.sock_path, self.index, self.state_dir = app, sock_path, index, state_dir
-        self.q = _BatchQueue()                                  # R4a: a deque and one condition variable
-        self._ok: dict = {}                                     # R4a: index name -> [mi, ok answers this batch]
+        self.q = _BatchQueue()                                  # a deque and one condition variable
+        self._ok: dict = {}                                     # index name -> [mi, ok answers this batch]
         self.calls = ThreadPoolExecutor(1, thread_name_prefix="gpu-call")
         self.listener = unix_listen(sock_path)
         self._stop = threading.Event()
@@ -479,38 +314,12 @@ class GpuServer:
         self.in_batch = 0
         self.load = LoadTable(state_dir, create=False) if state_dir else None
         self.batch_settings = _batch_settings()                # S3_SERVING_GPU_MAX_BATCH, S3_SERVING_GPU_BATCH_WAIT_MS
-        self.r4 = None                                          # R4 (S3_SERVING_R4): the Loop that owns the fronts
-        cls = _r4_loop_class()
-        if cls is not None:
-            self.r4 = cls(time.perf_counter(), os.path.join(state_dir, "load.bin") if state_dir else None, index)
-            self.q = _R4Queue(self.r4)
-            self._r4_conns: dict[int, _R4Conn] = {}
-            self._r4_ids = iter(range(1, 1 << 31))
-            # the server's own R4 counts: replies it could not encode (that connection closed), batch items and calls
-            # of connections already gone (their fronts left), connections the Loop refused
-            self._r4_counts = {"encode_errors": 0, "gone_items": 0, "gone_calls": 0, "refused_conns": 0}
-            self.r4_encode = _r4_encode_mode()                  # R4c: S3_SERVING_R4_ENCODE (thread, the default)
-            self._r4_encoder = _R4Encoder(self._r4_counts) if self.r4_encode in ("thread", "rust") else None
-            if self.r4_encode == "rust" and (not hasattr(self.r4, "send_batch4") or _r4d_ctx() is None):
-                log.warning("gpu process %d: S3_SERVING_R4_ENCODE=rust needs the Rust Loop and S3_HOSTPATH=1 with its "
-                            "batch4; replies are encoded on the encoder thread as for 'thread'", index)
-            log.warning("gpu process %d: R4 serving loop on (%s), replies encoded %s", index,
-                        getattr(self.r4, "name", type(self.r4).__name__),
-                        "on one encoder thread" if self._r4_encoder is not None else "inline in the batch thread")
-            if _hostpath() is None:
-                log.warning("gpu process %d: R4 without S3_HOSTPATH: each native frame's JSON is parsed in the batch "
-                            "loop's thread, serially with the GPU work (set S3_HOSTPATH=1)", index)
-            self._r4_note()
 
     # -- connections
     def serve_forever(self) -> None:
-        waiters = [threading.Thread(target=self._batch_loop, name="gpu-batches", daemon=True)]
         threading.Thread(target=self._publish_versions, name="gpu-versions", daemon=True).start()
         threading.Thread(target=self._stats, name="gpu-stats", daemon=True).start()
-        if getattr(self, "r4", None) is not None:
-            waiters.append(threading.Thread(target=self._r4_calls, name="gpu-r4-calls", daemon=True))
-        for t in waiters:
-            t.start()
+        threading.Thread(target=self._batch_loop, name="gpu-batches", daemon=True).start()
         self.listener.settimeout(0.5)
         while not self._stop.is_set():
             try:
@@ -521,25 +330,9 @@ class GpuServer:
                 break
             conn.settimeout(None)
             threading.Thread(target=self._reader, args=(conn,), daemon=True).start()
-        if getattr(self, "r4", None) is not None:
-            # R4: the batch and call threads wait inside the Loop without the GIL (next_batch, next_call). A daemon
-            # thread that takes the GIL back after the interpreter has begun to finalize is ended with pthread_exit,
-            # which aborts the process when it unwinds through the Rust frames (a GPU process died of SIGABRT at exit
-            # in the rust job). They see _stop within 0.2 s, so wait for them before returning.
-            for t in waiters:
-                t.join(10.0)
-                if t.is_alive():
-                    log.warning("gpu process %d: %s still running at exit", self.index, t.name)
 
     def shutdown(self) -> None:
         self._stop.set()
-        if getattr(self, "r4", None) is not None:              # R4: the Loop's threads end, its sockets close
-            enc = getattr(self, "_r4_encoder", None)
-            if enc is not None and not enc.stop(2.0):           # R4c: what is queued is encoded and handed over first
-                log.warning("gpu process %d: R4 encoder still busy at shutdown", self.index)
-            left = self.r4.close(2.0)                           # (each writer sends what it has queued first)
-            if left:
-                log.warning("gpu process %d: R4 closed with %d connection(s) still sending", self.index, left)
 
     def _reader(self, sock: socket.socket) -> None:
         first = _read_into(sock, 4)
@@ -547,8 +340,6 @@ class GpuServer:
             return sock.close()
         if bytes(first) in (b"S3B1", b"S3B2", b"S3B3"):         # a native front (serving/binproto.py)
             proto = {b"S3B1": 1, b"S3B2": 2, b"S3B3": 3}[bytes(first)]
-            if getattr(self, "r4", None) is not None:            # R4: the Loop reads and writes it from here on
-                return self._r4_add(sock, proto)
             return self._bin_reader(sock, proto)
         conn = _Conn(sock)
         pending = bytes(first)
@@ -630,8 +421,6 @@ class GpuServer:
                 pass
 
     def _publish_load(self) -> None:
-        if getattr(self, "r4", None) is not None:              # R4: the Loop writes the slot with its queue length
-            return self.r4.set_in_batch(self.in_batch)
         if self.load is not None:
             self.load.set(self.index, self.q.qsize() + self.in_batch)
 
@@ -656,106 +445,7 @@ class GpuServer:
         """The next batch: the first request, then whatever is queued, up to the max batch; with a batch wait, keep
         taking arrivals until the wait after the first request has passed or the batch is full (_BatchQueue.take)."""
         mb, wait = getattr(self, "batch_settings", None) or _batch_settings()
-        if getattr(self, "r4", None) is not None:
-            return self._r4_items(self.r4.next_batch(mb, wait, 0.2))
         return self.q.take(mb, wait)
-
-    # -- R4: the Loop's side (serving/r4.py)
-    def _r4_add(self, sock: socket.socket, proto: int) -> None:
-        cid = next(self._r4_ids)
-        self._r4_conns[cid] = _R4Conn(self.r4, cid, proto, self._r4_counts,   # before the Loop can queue a frame
-                                      getattr(self, "_r4_encoder", None), getattr(self, "r4_encode", "") == "rust")
-        fd = sock.detach()
-        try:
-            self.r4.add_conn(cid, fd, proto)
-        except ValueError:                                      # refused: the fd is still ours (serving/r4.py)
-            self._r4_conns.pop(cid, None)
-            self._r4_counts["refused_conns"] += 1
-            os.close(fd)
-            log.warning("R4: the Loop refused connection %d", cid, exc_info=True)
-        except Exception:  # noqa: BLE001 - its threads did not start: the Loop has shut the fd
-            self._r4_conns.pop(cid, None)
-            self._r4_counts["refused_conns"] += 1
-            log.exception("R4: the Loop could not start connection %d", cid)
-
-    def _r4_forget(self) -> None:
-        """Drop the connections the Loop reports closed (both its threads ended), so ``_r4_conns`` does not grow."""
-        for cid in self.r4.closed_conns():
-            self._r4_conns.pop(cid, None)
-
-    def _r4_items(self, entries: list) -> list[_Item]:
-        """The Loop's batch as the batch loop's items. A frame becomes what ``_bin_reader`` made of it: the raw
-        payload under S3_HOSTPATH (prepared in ``_prepare_raw``), else the request parsed here, a body that is not
-        JSON answered at once with the Python front's 400 (its own frame, as the reader sent it)."""
-        hp, conns, py, out = _hostpath(), self._r4_conns, self.q.items, []
-        for cid, id_, name, raw, t in entries:
-            if cid < 0:                                         # a pickle connection's request, by its token
-                it = py.pop(id_, None)
-                if it is not None:
-                    out.append(it)
-                continue
-            conn = conns.get(cid)
-            if conn is None:                                    # its front has gone and the Loop closed it
-                self._r4_counts["gone_items"] += 1
-                continue
-            if hp is not None:
-                it = _Item(conn, id_, name, None, raw=raw)
-            else:
-                from . import binproto
-                tp = time.perf_counter()
-                try:
-                    msg = binproto.parse_request(raw)
-                except Exception:  # noqa: BLE001 - a frame its reader would have died on: the connection closes
-                    self.r4.close_conn(cid)
-                    continue
-                parse_ms = (time.perf_counter() - tp) * 1000.0
-                if isinstance(msg[3], Exception):               # not JSON: 400, as the Python front
-                    status, body = classify(msg[3])
-                    conn.put(("search", msg[1], "error", status, body))
-                    continue
-                it = _Item(conn, msg[1], msg[2], msg[3])
-                it.parse_ms = parse_ms
-            it.t = t                                            # queued when the Loop read it
-            out.append(it)
-        return out
-
-    def _r4_calls(self) -> None:
-        """The Loop's call frames onto the call thread, as ``_bin_reader`` submitted them."""
-        from . import binproto
-        while not self._stop.is_set():
-            got = self.r4.next_call(0.2)
-            self._r4_forget()
-            if got is None:
-                continue
-            cid, payload = got
-            conn = self._r4_conns.get(cid)
-            try:
-                _, id_, method, path, body = binproto.parse_request(payload)
-            except Exception:  # noqa: BLE001 - its reader would have died on it: the connection closes
-                self.r4.close_conn(cid)
-                continue
-            if conn is None:                                    # its connection closed before the call ran
-                self._r4_counts["gone_calls"] += 1
-                log.warning("R4: a call (%s %s, id %d) for connection %d, which has closed; not run", method, path,
-                            id_, cid)
-                continue
-            self.calls.submit(self._call, conn, ("call", id_, method, path, body, {}))
-
-    def _r4_note(self, stats: dict | None = None) -> None:
-        """``r4-<index>.json`` in the state directory: the Loop's name and, every 5 s, its counters (tests read it)."""
-        if not self.state_dir:
-            return
-        path = os.path.join(self.state_dir, f"r4-{self.index}.json")
-        hp = _hostpath() if stats is not None else None         # the host path's coverage too (S3_HOSTPATH)
-        try:
-            with open(path + ".tmp", "w") as f:
-                json.dump({"loop": getattr(self.r4, "name", type(self.r4).__name__), "stats": stats,
-                           "encode": getattr(self, "r4_encode", None),
-                           "server": {**self._r4_counts, "conns": len(self._r4_conns)},
-                           "hostpath": hp.summary() if hasattr(hp, "summary") else None}, f, default=str)
-            os.replace(path + ".tmp", path)
-        except OSError:
-            pass
 
     def _batch_loop(self) -> None:
         while not self._stop.is_set():
@@ -943,7 +633,7 @@ class GpuServer:
                 return self._fail([it], exc)
         if getattr(self, "_out", None) is None:                 # outside a batch: counted now, as before
             mi.metrics.inc("s3_search_requests_total", index=mi.name, outcome="ok")
-        else:                                                   # R4a: inside a batch, once per batch (_count_ok)
+        else:                                                   # inside a batch, once per batch (_count_ok)
             okd = self.__dict__.setdefault("_ok", {})
             ok = okd.get(mi.name)
             if ok is None or ok[0] is not mi:
@@ -957,7 +647,7 @@ class GpuServer:
         self._reply(it, msg + (batch_ms, time.perf_counter(), it.parse_ms))
 
     def _count_ok(self) -> None:
-        """The batch's ok answers into s3_search_requests_total, one inc per index (R4a; it was one per answer)."""
+        """The batch's ok answers into s3_search_requests_total, one inc per index."""
         ok, self._ok = getattr(self, "_ok", {}), {}
         for name, (mi, n) in ok.items():
             if n:
@@ -967,7 +657,6 @@ class GpuServer:
     def _stats(self, every: float = 5.0) -> None:
         last = (0, 0, 0.0, time.perf_counter())
         last_cpu: dict = {}
-        last_loop: dict = {}                                    # R4: the Loop's thread CPU at the last log
         while not self._stop.wait(every):
             cpu = {}
             for (kind, _), v in list(THREAD_CPU.items()):
@@ -985,15 +674,6 @@ class GpuServer:
                          "queue %d, thread CPU %% of a core %s, device MiB %s", self.index, (nr - last[1]) / dt,
                          (nb - last[0]) / dt, (nr - last[1]) / max(1, nb - last[0]), 100 * (busy - last[2]) / dt,
                          self.q.qsize(), share, {k: round(v / 2**20) for k, v in mem.items()})
-            if getattr(self, "r4", None) is not None:
-                st = dict(self.r4.stats())
-                lcpu = st.get("cpu_s") or {}                    # the Loop's threads: the host time that left Python's
-                if nb != last[0] or self.q.qsize():
-                    share = {k: round(100 * (v - last_loop.get(k, 0.0)) / dt) for k, v in sorted(lcpu.items())}
-                    log.info("gpu process %d: R4 loop CPU %% of a core %s; %s; server %s", self.index, share,
-                             json.dumps(st), json.dumps(self._r4_counts))
-                last_loop = dict(lcpu)
-                self._r4_note(st)
             last = (nb, nr, busy, t)
             last_cpu = cpu
 

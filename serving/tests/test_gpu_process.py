@@ -81,19 +81,15 @@ def single(built):
         assert _stop(p) == 0
 
 
-@pytest.mark.parametrize("r4", ["0", "stub", "1"])
-def test_fronts_and_one_gpu_process_answer_as_one_process(built, single, tmp_path, r4):
-    """Two Python fronts and one GPU process; under R4 (S3_SERVING_R4) the fronts' pickle connections keep their
-    Python readers and share the Loop's queue."""
-    _r4_skip(r4)
+def test_fronts_and_one_gpu_process_answer_as_one_process(built, single, tmp_path):
+    """Two Python fronts sharing one GPU process, including writes and refreshes."""
     import shutil
     data = tmp_path / "data"                                # this test writes: its own copy of the index and store
     shutil.copytree(built, data)
     port = _free_port()
     import tempfile                                          # a short path: a Unix socket path is limited to ~104 bytes
     state = tempfile.mkdtemp(prefix="s3t-")                  # the supervisor's state directory, named so we can look in it
-    p = _start(data, port, ["--fronts", "2", "--gpu-processes", "1"], {"S3_SERVING_STATE_DIR": str(state),
-                                                                     **_r4_env(r4)})
+    p = _start(data, port, ["--fronts", "2", "--gpu-processes", "1"], {"S3_SERVING_STATE_DIR": state})
     try:
         rz = json.loads(_http("GET", f"http://127.0.0.1:{port}/readyz")[1])
         assert rz["ready"] and rz["fronts"] == 2 and rz["gpu_processes"] == 1 and rz["gpu_ready"] == 1
@@ -124,7 +120,6 @@ def test_fronts_and_one_gpu_process_answer_as_one_process(built, single, tmp_pat
         sock = os.path.join(state, "gpu-0.sock")
         assert stat.S_IMODE(os.stat(sock).st_mode) == 0o600
         assert stat.S_IMODE(os.stat(state).st_mode) == 0o700
-        _r4_ran(state, r4)
     finally:
         assert _stop(p) == 0
 
@@ -166,63 +161,30 @@ def _raw_post(url, body):
         return e.code, e.read()
 
 
-def _r4_built():
-    try:
-        import s3_hostpath
-    except ImportError:
-        return False
-    return hasattr(s3_hostpath, "Loop")
+def _require_hostpath(hostpath):
+    if hostpath == "1":
+        pytest.importorskip("s3_hostpath")
 
 
-def _r4_env(r4):
-    """An r4 case ("0", "stub", "1", or with ":inline", R4c's inline encoding) as the GPU process's environment."""
-    mode, _, enc = r4.partition(":")
-    return {"S3_SERVING_R4": mode, **({"S3_SERVING_R4_ENCODE": enc} if enc else {})}
+_BIN_CASES = [("0", b"S3B1"), ("stub", b"S3B1"), ("stub-prepared", b"S3B1"),
+              ("0", b"S3B2"), ("0", b"S3B3"), ("1", b"S3B3")]
 
 
-def _r4_skip(r4, hostpath="0"):
-    if (r4.partition(":")[0] == "1" or hostpath == "1") and not _r4_built():
-        pytest.skip("s3_hostpath (with R4's Loop) is not built")
-
-
-def _r4_ran(state, r4):
-    """R4 on: the GPU process wrote r4-0.json naming its Loop (serving/gpu.py ``_r4_note``)."""
-    path = os.path.join(state, "r4-0.json")
-    mode, _, enc = r4.partition(":")
-    if mode == "0":
-        assert not os.path.exists(path)
-        return
-    note = json.loads(open(path).read())
-    assert note["loop"] == ("python-stub" if mode == "stub" else "s3_hostpath.Loop")
-    assert note["encode"] == (enc or "thread")                 # R4c: the encoder thread unless inline
-
-
-# R4 (S3_SERVING_R4): the same cases with the Loop owning the connection, on its Python stub and on the Rust Loop
-_BIN_CASES = [("0", b"S3B1", "0"), ("stub", b"S3B1", "0"), ("stub-prepared", b"S3B1", "0"), ("0", b"S3B2", "0"),
-              ("0", b"S3B3", "0"),
-              ("0", b"S3B1", "stub"), ("stub-prepared", b"S3B1", "stub"), ("0", b"S3B2", "stub"),
-              ("0", b"S3B3", "stub"), ("stub-prepared", b"S3B3", "stub"),
-              ("0", b"S3B1", "1"), ("stub-prepared", b"S3B1", "1"), ("0", b"S3B2", "1"), ("0", b"S3B3", "1"),
-              ("stub-prepared", b"S3B3", "1"), ("1", b"S3B3", "1"), ("1", b"S3B3", "0"),
-              ("0", b"S3B3", "stub:inline"), ("1", b"S3B3", "1:inline"),
-              ("1", b"S3B3", "1:rust"), ("stub-prepared", b"S3B3", "1:rust"), ("1", b"S3B1", "1:rust")]
-
-
-@pytest.mark.parametrize("hostpath,magic,r4", _BIN_CASES)
-def test_binary_protocol_gives_the_same_bodies(built, single, hostpath, magic, r4):
+@pytest.mark.parametrize("hostpath,magic", _BIN_CASES)
+def test_binary_protocol_gives_the_same_bodies(built, single, hostpath, magic):
     """S6-22s: on a connection opened with S3B1, a GPU process answers in serving/binproto.py's frames, and the
     bodies decoded the way a native front must encode them equal one process's (but for took_ms); the same with the
-    S3_HOSTPATH seam on its Python stub (serving/hostpath.py), and under R4 (S3_SERVING_R4, serving/r4.py). A body
+    S3_HOSTPATH seam on its Python stub (serving/hostpath.py). A body
     that is not JSON gets the Python front's 400 on the same connection, which stays open."""
     import socket as _socket
     import struct
     import tempfile
     from serving import binproto
-    _r4_skip(r4, hostpath)
+    _require_hostpath(hostpath)
     state = tempfile.mkdtemp(prefix="s3b-")
     port = _free_port()
     p = _start(built, port, ["--fronts", "1", "--gpu-processes", "1"],
-               {"S3_SERVING_STATE_DIR": state, "S3_HOSTPATH": hostpath, **_r4_env(r4)})
+               {"S3_SERVING_STATE_DIR": state, "S3_HOSTPATH": hostpath})
     sp = _free_port()
     ps = _start(built, sp, [])                              # one process: what the Python front says to a bad body
     try:
@@ -282,7 +244,6 @@ def test_binary_protocol_gives_the_same_bodies(built, single, hostpath, magic, r
             j0.pop("took_ms", None); got[k][1].pop("took_ms", None)
             assert got[k] == (want_st, j0), (k, req)
         s.close()
-        _r4_ran(state, r4)
     finally:
         assert _stop(p) == 0
         assert _stop(ps) == 0
@@ -302,19 +263,17 @@ def _native_bin():
     return os.environ.get("S3_NATIVE_FRONT_BIN") or (str(here) if here.exists() else None)
 
 
-@pytest.mark.parametrize("binproto,r4,hostpath", [("1", "0", "0"), ("2", "0", "0"), ("3", "0", "0"), (None, "0", "0"),
-                                                ("3", "stub", "0"), ("2", "stub", "0"), ("3", "1", "1"),
-                                                ("2", "1", "0"), ("1", "1", "0"), ("3", "1:rust", "1")])
-def test_native_front_answers_as_one_process(built, single, binproto, r4, hostpath):
+@pytest.mark.parametrize("binproto,hostpath", [("1", "0"), ("2", "0"), ("3", "0"), (None, "0"), ("3", "1")])
+def test_native_front_answers_as_one_process(built, single, binproto, hostpath):
     """S6-22s: the Rust front (serving/native_front) sends the same bodies as one process, on S3B1 (opt-out), on S3B2
     (kind 3: the front escaping the ids and writing the floats; each reply sent alone) and with the variable unset (the
-    default, S3B2), and under R4 (S3_SERVING_R4) (skipped unless built)."""
+    default, S3B2), plus S3B3 (skipped unless built)."""
     if not _native_bin():
         pytest.skip("serving/native_front is not built")
-    _r4_skip(r4, hostpath)
+    _require_hostpath(hostpath)
     port = _free_port()
     p = _start(built, port, ["--fronts", "2", "--gpu-processes", "1"],
-               {"S3_SERVING_FRONT_SERVER": "native", "S3_NATIVE_FRONT_BIN": _native_bin(), **_r4_env(r4),
+               {"S3_SERVING_FRONT_SERVER": "native", "S3_NATIVE_FRONT_BIN": _native_bin(),
                 "S3_HOSTPATH": hostpath, **({"S3_SERVING_BINPROTO": binproto} if binproto else {})})
     try:
         _same(single, _answers(port))
@@ -327,14 +286,11 @@ def test_native_front_answers_as_one_process(built, single, binproto, r4, hostpa
         assert _stop(p) == 0
 
 
-@pytest.mark.parametrize("front,r4", [("stdlib", "0"), ("native", "0"), ("stdlib", "stub"), ("native", "stub"),
-                                     ("native", "1")])
-def test_timing_headers_include_the_batch_time(built, front, r4):
+@pytest.mark.parametrize("front", ["stdlib", "native"])
+def test_timing_headers_include_the_batch_time(built, front):
     """S6-22s: a search through either front carries X-S3-Queue-Ms, X-S3-Serve-Ms and X-S3-Batch-Ms (the GPU
-    process's search_batch wall time), the per-request tail breakdown's inputs (native skipped unless built); the
-    same under R4 (the Python front's pickle connection then shares the Loop's queue)."""
-    _r4_skip(r4)
-    env = _r4_env(r4)
+    process's search_batch wall time), the per-request tail breakdown's inputs (native skipped unless built)."""
+    env = {}
     if front == "native":
         if not _native_bin():
             pytest.skip("serving/native_front is not built")
@@ -390,7 +346,7 @@ def _replay(built, env, magic, stream):
     import struct
     import tempfile
     from serving import binproto
-    state = tempfile.mkdtemp(prefix="s3r4-")
+    state = tempfile.mkdtemp(prefix="s3wire-")
     port = _free_port()
     p = _start(built, port, ["--fronts", "1", "--gpu-processes", "1"], {"S3_SERVING_STATE_DIR": state, **env})
     try:
@@ -414,25 +370,16 @@ def _replay(built, env, magic, stream):
             s.sendall(binproto.frame(item))
             sent += 1
         s.close()
-        _r4_ran(state, env.get("S3_SERVING_R4", "0") + (":" + env["S3_SERVING_R4_ENCODE"]
-                                                         if "S3_SERVING_R4_ENCODE" in env else ""))
         return out, kinds
     finally:
         assert _stop(p) == 0
 
 
-@pytest.mark.parametrize("hostpath,magic,r4", [("0", b"S3B3", "stub"), ("stub-prepared", b"S3B3", "stub"),
-                                               ("0", b"S3B1", "stub"), ("0", b"S3B2", "stub"),
-                                               ("0", b"S3B3", "1"), ("stub-prepared", b"S3B3", "1"),
-                                               ("1", b"S3B3", "1"), ("0", b"S3B1", "1"), ("0", b"S3B2", "1"),
-                                               ("0", b"S3B3", "stub:inline"), ("1", b"S3B3", "1:inline"),
-                                               ("1", b"S3B3", "1:rust"), ("stub-prepared", b"S3B3", "1:rust")])
-def test_r4_replies_are_todays(built, hostpath, magic, r4):
-    """R4's gate on the toy index: one frame stream (each request alone, then pipelined windows that batch, bodies that
-    are not JSON, calls) to a GPU process with S3_SERVING_R4 off and on. Every reply's id, status, body bytes and meta
-    (its timers aside) are the same, and so are the frame kinds of the requests sent alone."""
+def test_batch4_writers_agree_on_serial_and_pipelined_replies(built):
+    """Compare Rust and Python S3B3 writers on mixed searches, invalid bodies and calls."""
     import struct
-    _r4_skip(r4, hostpath)
+    _require_hostpath("1")
+    magic = b"S3B3"
 
     def search(i, body):
         body = body if isinstance(body, bytes) else json.dumps(body).encode()
@@ -452,9 +399,9 @@ def test_r4_replies_are_todays(built, hostpath, magic, r4):
                for k in range(24)]
         win.insert(7, call(1000 + 100 * w + 50, "GET", "/indexes/toy/_mapping"))
         piped += win + [None]
-    env = {"S3_HOSTPATH": hostpath}
-    a0, k0 = _replay(built, {**env, "S3_SERVING_R4": "0"}, magic, alone)
-    a1, k1 = _replay(built, {**env, **_r4_env(r4)}, magic, alone)
+    env = {"S3_HOSTPATH": "1"}
+    a0, k0 = _replay(built, {**env, "S3_HOSTPATH_BATCH4": "0"}, magic, alone)
+    a1, k1 = _replay(built, {**env, "S3_HOSTPATH_BATCH4": "1"}, magic, alone)
     assert k0 == k1
 
     def norm(rows):
@@ -471,8 +418,8 @@ def test_r4_replies_are_todays(built, hostpath, magic, r4):
         return out
     n0, n1 = norm(a0), norm(a1)
     assert len(n0) == len(a0) == len(alone) // 2 and n0 == n1
-    p0, _ = _replay(built, {**env, "S3_SERVING_R4": "0"}, magic, piped)
-    p1, _ = _replay(built, {**env, **_r4_env(r4)}, magic, piped)
+    p0, _ = _replay(built, {**env, "S3_HOSTPATH_BATCH4": "0"}, magic, piped)
+    p1, _ = _replay(built, {**env, "S3_HOSTPATH_BATCH4": "1"}, magic, piped)
     m0, m1 = norm(p0), norm(p1)
     assert len(m0) == len(p0) == len(piped) - 4
     for k in m0:                                                # the batch size in the meta depends on timing
