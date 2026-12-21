@@ -253,3 +253,9 @@ Keep the previous 0.1 alias field weight, 0.3 query boost and 10% DF ceiling.
 | Id | Item | Status | Claimed |
 |---|---|---|---|
 | SIRA6 | 1,188 assistant expansions | [done](../colab/assistant/README.md) | |
+
+## SIRA7 · Small reranker
+
+| Id | Item | Status | Claimed |
+|---|---|---|---|
+| SIRA7 | Test Qwen3-Reranker-0.6B on original queries and expanded S3 top 20 | claimed | Codex 2026-12-21 |
