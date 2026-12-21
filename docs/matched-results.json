@@ -1,0 +1,1422 @@
+{
+  "depth": {
+    "arms": {
+      "cpu": {
+        "target": "cpu",
+        "profile": "tuned",
+        "complete": true,
+        "rates": [
+          25.0,
+          50.0,
+          100.0,
+          200.0
+        ],
+        "digest_format": "ranked ids and scores",
+        "client_build": null,
+        "warm": "1",
+        "load_client": "aiohttp",
+        "dataset": "esci-sample",
+        "products": 48639,
+        "depth": 2000,
+        "client": [
+          0,
+          1,
+          2
+        ],
+        "server": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "seconds": 4.0,
+        "repeats": 2,
+        "sla": 100.0,
+        "quality": {
+          "ndcg@10": 0.5285271089737068,
+          "n_ndcg@10": 500,
+          "exact_recall@2000": 0.899420351566574,
+          "n_exact_recall@2000": 500
+        },
+        "digest": "10ab2bd0e3b6bf8951238d676a144927f960a59f5e59e69ee3568d1e8c70b7e0",
+        "runs": [
+          {
+            "target_qps": 25.0,
+            "sent": 100,
+            "ok": 100,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 25.0,
+            "latency_ms": {
+              "p50": 10.005950927734375,
+              "p95": 31.705272197723335,
+              "p99": 89.18543338775646,
+              "max": 110.47148704528809
+            },
+            "hits_per_response": {
+              "min": 1446,
+              "median": 1723.0
+            },
+            "client_send_lag_ms_p99": 9.025859832763809,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 0.857,
+              "cores": 0.214,
+              "ms_per_request": 8.5691
+            },
+            "client_limited": false,
+            "sample_count": 2,
+            "pass": true
+          },
+          {
+            "target_qps": 25.0,
+            "sent": 100,
+            "ok": 100,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 25.0,
+            "latency_ms": {
+              "p50": 11.141777038574219,
+              "p95": 20.45804262161254,
+              "p99": 41.67523384094244,
+              "max": 52.405357360839844
+            },
+            "hits_per_response": {
+              "min": 1446,
+              "median": 1723.0
+            },
+            "client_send_lag_ms_p99": 4.4305419921877105,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 0.976,
+              "cores": 0.244,
+              "ms_per_request": 9.7567
+            },
+            "client_limited": false,
+            "sample_count": 2,
+            "pass": true
+          },
+          {
+            "target_qps": 50.0,
+            "sent": 200,
+            "ok": 200,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 50.0,
+            "latency_ms": {
+              "p50": 9.9409818649292,
+              "p95": 43.92492771148667,
+              "p99": 98.12939167022702,
+              "max": 114.37416076660156
+            },
+            "hits_per_response": {
+              "min": 1446,
+              "median": 2000.0
+            },
+            "client_send_lag_ms_p99": 14.05594587326045,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 1.479,
+              "cores": 0.37,
+              "ms_per_request": 7.3939
+            },
+            "client_limited": false,
+            "sample_count": 3,
+            "pass": true
+          },
+          {
+            "target_qps": 50.0,
+            "sent": 200,
+            "ok": 200,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 50.0,
+            "latency_ms": {
+              "p50": 9.6968412399292,
+              "p95": 39.99037742614741,
+              "p99": 82.69012928009028,
+              "max": 92.57149696350098
+            },
+            "hits_per_response": {
+              "min": 1446,
+              "median": 2000.0
+            },
+            "client_send_lag_ms_p99": 5.480930805206268,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 1.03,
+              "cores": 0.257,
+              "ms_per_request": 5.1498
+            },
+            "client_limited": false,
+            "sample_count": 3,
+            "pass": true
+          },
+          {
+            "target_qps": 100.0,
+            "sent": 400,
+            "ok": 400,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 100.0,
+            "latency_ms": {
+              "p50": 13.15152645111084,
+              "p95": 87.76357173919675,
+              "p99": 98.0398344993591,
+              "max": 132.36069679260254
+            },
+            "hits_per_response": {
+              "min": 1446,
+              "median": 2000.0
+            },
+            "client_send_lag_ms_p99": 7.305700778961157,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 1.314,
+              "cores": 0.329,
+              "ms_per_request": 3.286
+            },
+            "client_limited": false,
+            "sample_count": 5,
+            "pass": true
+          },
+          {
+            "target_qps": 100.0,
+            "sent": 400,
+            "ok": 400,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 100.0,
+            "latency_ms": {
+              "p50": 11.585354804992676,
+              "p95": 196.20975255966178,
+              "p99": 233.40514183044428,
+              "max": 261.8710994720459
+            },
+            "hits_per_response": {
+              "min": 1446,
+              "median": 2000.0
+            },
+            "client_send_lag_ms_p99": 4.288372993469235,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 2.628,
+              "cores": 0.657,
+              "ms_per_request": 6.5693
+            },
+            "client_limited": false,
+            "sample_count": 5,
+            "pass": false
+          }
+        ],
+        "capacity": 50.0,
+        "trace": "4d8451dccea659d88c54a1781b710a1adb780b336b19bc77bf0b41f551f9db7b",
+        "harness_tree": "30686269c29ed855ad1164c6b58d18d62261592d"
+      },
+      "cross": {
+        "target": "cross",
+        "load_client": "aiohttp",
+        "dataset": "esci-sample",
+        "products": 48639,
+        "depth": 2000,
+        "client": [
+          0,
+          1,
+          2
+        ],
+        "server": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "seconds": 4.0,
+        "repeats": 2,
+        "sla": 100.0,
+        "quality": {
+          "ndcg@10": 0.5016238344305259,
+          "n_ndcg@10": 500,
+          "exact_recall@2000": 0.9006703515665739,
+          "n_exact_recall@2000": 500
+        },
+        "digest": "04207b3a518f6f66f810d06eb66c2c047edc78786a55f2060056a91796e49c52",
+        "runs": [
+          {
+            "target_qps": 25.0,
+            "sent": 100,
+            "ok": 100,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 25.0,
+            "latency_ms": {
+              "p50": 320.7746744155884,
+              "p95": 997.3111152648926,
+              "p99": 1209.253346920014,
+              "max": 1338.296890258789
+            },
+            "hits_per_response": {
+              "min": 1435,
+              "median": 1717.5
+            },
+            "client_send_lag_ms_p99": 13.885240554809622,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 2.074,
+              "cores": 0.518,
+              "ms_per_request": 20.7369
+            },
+            "client_limited": false,
+            "pass": false
+          }
+        ],
+        "capacity": null,
+        "trace": "4d8451dccea659d88c54a1781b710a1adb780b336b19bc77bf0b41f551f9db7b",
+        "complete": true,
+        "profile": "tuned",
+        "harness_tree": "8e95d54adf3028644cf2c6ef82ad8f96f531fbfe"
+      },
+      "lucene": {
+        "target": "lucene",
+        "load_client": "aiohttp",
+        "dataset": "esci-sample",
+        "products": 48639,
+        "depth": 2000,
+        "client": [
+          0,
+          1,
+          2
+        ],
+        "server": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "seconds": 4.0,
+        "repeats": 2,
+        "sla": 100.0,
+        "quality": {
+          "ndcg@10": 0.5065842465650416,
+          "n_ndcg@10": 500,
+          "exact_recall@2000": 0.8954687642649867,
+          "n_exact_recall@2000": 500
+        },
+        "digest": "f3c8b0eacf7c1fda3fdb36be91a009b7d4a23b42e77131114bdf3a17d08b2585",
+        "runs": [
+          {
+            "target_qps": 25.0,
+            "sent": 100,
+            "ok": 100,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 25.0,
+            "latency_ms": {
+              "p50": 14.06407356262207,
+              "p95": 38.35108280181884,
+              "p99": 86.889717578888,
+              "max": 98.24037551879883
+            },
+            "hits_per_response": {
+              "min": 1435,
+              "median": 1717.5
+            },
+            "client_send_lag_ms_p99": 9.241535663604823,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 2.196,
+              "cores": 0.549,
+              "ms_per_request": 21.9644
+            },
+            "client_limited": false,
+            "pass": true
+          },
+          {
+            "target_qps": 25.0,
+            "sent": 100,
+            "ok": 100,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 25.0,
+            "latency_ms": {
+              "p50": 13.643264770507812,
+              "p95": 23.700284957885717,
+              "p99": 79.81497526168825,
+              "max": 82.51214027404785
+            },
+            "hits_per_response": {
+              "min": 1435,
+              "median": 1717.5
+            },
+            "client_send_lag_ms_p99": 13.161764144897527,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 2.455,
+              "cores": 0.614,
+              "ms_per_request": 24.548
+            },
+            "client_limited": false,
+            "pass": true
+          },
+          {
+            "target_qps": 50.0,
+            "sent": 200,
+            "ok": 200,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 50.0,
+            "latency_ms": {
+              "p50": 14.374017715454102,
+              "p95": 29.354655742645246,
+              "p99": 56.71995878219596,
+              "max": 112.62345314025879
+            },
+            "hits_per_response": {
+              "min": 1435,
+              "median": 2000.0
+            },
+            "client_send_lag_ms_p99": 5.595786571502601,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 1.447,
+              "cores": 0.362,
+              "ms_per_request": 7.2347
+            },
+            "client_limited": false,
+            "pass": true
+          },
+          {
+            "target_qps": 50.0,
+            "sent": 200,
+            "ok": 200,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 50.0,
+            "latency_ms": {
+              "p50": 13.622641563415527,
+              "p95": 40.96381664276118,
+              "p99": 92.00727462768552,
+              "max": 130.3422451019287
+            },
+            "hits_per_response": {
+              "min": 1435,
+              "median": 2000.0
+            },
+            "client_send_lag_ms_p99": 4.769833087921141,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 2.037,
+              "cores": 0.509,
+              "ms_per_request": 10.1827
+            },
+            "client_limited": false,
+            "pass": true
+          },
+          {
+            "target_qps": 100.0,
+            "sent": 400,
+            "ok": 400,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 100.0,
+            "latency_ms": {
+              "p50": 14.321446418762207,
+              "p95": 33.037912845611565,
+              "p99": 46.1236548423767,
+              "max": 56.04290962219238
+            },
+            "hits_per_response": {
+              "min": 1435,
+              "median": 2000.0
+            },
+            "client_send_lag_ms_p99": 6.116886138915987,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 1.535,
+              "cores": 0.384,
+              "ms_per_request": 3.8382
+            },
+            "client_limited": false,
+            "pass": true
+          },
+          {
+            "target_qps": 100.0,
+            "sent": 400,
+            "ok": 400,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 100.0,
+            "latency_ms": {
+              "p50": 12.846946716308594,
+              "p95": 31.3970923423767,
+              "p99": 42.35654354095458,
+              "max": 54.92353439331055
+            },
+            "hits_per_response": {
+              "min": 1435,
+              "median": 2000.0
+            },
+            "client_send_lag_ms_p99": 2.75877237319946,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 1.828,
+              "cores": 0.457,
+              "ms_per_request": 4.5703
+            },
+            "client_limited": false,
+            "pass": true
+          },
+          {
+            "target_qps": 200.0,
+            "sent": 800,
+            "ok": 800,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 200.0,
+            "latency_ms": {
+              "p50": 16.65472984313965,
+              "p95": 61.5639805793762,
+              "p99": 89.92494106292723,
+              "max": 108.68287086486816
+            },
+            "hits_per_response": {
+              "min": 1435,
+              "median": 2000.0
+            },
+            "client_send_lag_ms_p99": 6.2500023841857875,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 1.935,
+              "cores": 0.484,
+              "ms_per_request": 2.4187
+            },
+            "client_limited": false,
+            "pass": true
+          },
+          {
+            "target_qps": 200.0,
+            "sent": 800,
+            "ok": 800,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 200.0,
+            "latency_ms": {
+              "p50": 21.060585975646973,
+              "p95": 105.98684549331664,
+              "p99": 153.0609345436096,
+              "max": 220.77536582946777
+            },
+            "hits_per_response": {
+              "min": 1435,
+              "median": 2000.0
+            },
+            "client_send_lag_ms_p99": 67.108359336853,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 2.732,
+              "cores": 0.683,
+              "ms_per_request": 3.4145
+            },
+            "client_limited": true,
+            "pass": false
+          }
+        ],
+        "capacity": 100.0,
+        "trace": "4d8451dccea659d88c54a1781b710a1adb780b336b19bc77bf0b41f551f9db7b",
+        "complete": true,
+        "profile": "tuned",
+        "harness_tree": "c5dcf10a83bf2f86938315dcd20eb5832eb531bf"
+      },
+      "weighted": {
+        "target": "weighted",
+        "load_client": "aiohttp",
+        "dataset": "esci-sample",
+        "products": 48639,
+        "depth": 2000,
+        "client": [
+          0,
+          1,
+          2
+        ],
+        "server": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "seconds": 4.0,
+        "repeats": 2,
+        "sla": 100.0,
+        "quality": {
+          "ndcg@10": 0.5065842465650416,
+          "n_ndcg@10": 500,
+          "exact_recall@2000": 0.8954687642649867,
+          "n_exact_recall@2000": 500
+        },
+        "digest": "d439a0fd4019e6a5e7ae555053712f9be02d1b71dbaab5cbf53d391e56ef7e20",
+        "runs": [
+          {
+            "target_qps": 25.0,
+            "sent": 100,
+            "ok": 100,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 25.0,
+            "latency_ms": {
+              "p50": 64.40174579620361,
+              "p95": 156.72212839126587,
+              "p99": 219.7249650955201,
+              "max": 235.09788513183594
+            },
+            "hits_per_response": {
+              "min": 1435,
+              "median": 1717.5
+            },
+            "client_send_lag_ms_p99": 4.0382051467895685,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 1.069,
+              "cores": 0.267,
+              "ms_per_request": 10.6911
+            },
+            "client_limited": false,
+            "pass": false
+          }
+        ],
+        "capacity": null,
+        "trace": "4d8451dccea659d88c54a1781b710a1adb780b336b19bc77bf0b41f551f9db7b",
+        "complete": true,
+        "profile": "tuned",
+        "harness_tree": "30686269c29ed855ad1164c6b58d18d62261592d"
+      }
+    },
+    "quality_comparisons": [
+      {
+        "pair": [
+          "cpu",
+          "cross"
+        ],
+        "delta_ci": {
+          "ndcg@10": [
+            0.014782218956612457,
+            0.03908402286255108
+          ],
+          "exact_recall@2000": [
+            -0.006538511904761905,
+            0.004350654761904758
+          ]
+        },
+        "equivalent": false
+      },
+      {
+        "pair": [
+          "cpu",
+          "weighted"
+        ],
+        "delta_ci": {
+          "ndcg@10": [
+            0.012871705104260904,
+            0.031021008906676167
+          ],
+          "exact_recall@2000": [
+            -3.942460317460299e-05,
+            0.009352242063492056
+          ]
+        },
+        "equivalent": false
+      },
+      {
+        "pair": [
+          "lucene",
+          "weighted"
+        ],
+        "delta_ci": {
+          "ndcg@10": [
+            0.0,
+            0.0
+          ],
+          "exact_recall@2000": [
+            0.0,
+            0.0
+          ]
+        },
+        "equivalent": true
+      }
+    ]
+  },
+  "title": {
+    "arms": {
+      "cpu": {
+        "target": "cpu",
+        "profile": "title",
+        "complete": true,
+        "rates": [
+          25.0,
+          50.0,
+          100.0,
+          200.0
+        ],
+        "digest_format": "ranked ids and scores",
+        "client_build": null,
+        "warm": "1",
+        "load_client": "aiohttp",
+        "dataset": "esci-sample",
+        "products": 48639,
+        "depth": 2000,
+        "client": [
+          0,
+          1,
+          2
+        ],
+        "server": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "seconds": 4.0,
+        "repeats": 2,
+        "sla": 100.0,
+        "quality": {
+          "ndcg@10": 0.4896336164770302,
+          "n_ndcg@10": 500,
+          "exact_recall@2000": 0.8767020153486539,
+          "n_exact_recall@2000": 500
+        },
+        "digest": "27fdf34e39339105bd5ac6e85f95919308f17e2091725f99cac5880b992c24e1",
+        "runs": [
+          {
+            "target_qps": 25.0,
+            "sent": 100,
+            "ok": 100,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 25.0,
+            "latency_ms": {
+              "p50": 11.638522148132324,
+              "p95": 31.107056140899644,
+              "p99": 50.275824069976835,
+              "max": 55.51791191101074
+            },
+            "hits_per_response": {
+              "min": 570,
+              "median": 1285.0
+            },
+            "client_send_lag_ms_p99": 5.587897300720219,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 1.07,
+              "cores": 0.267,
+              "ms_per_request": 10.6978
+            },
+            "client_limited": false,
+            "sample_count": 2,
+            "pass": true
+          },
+          {
+            "target_qps": 25.0,
+            "sent": 100,
+            "ok": 100,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 25.0,
+            "latency_ms": {
+              "p50": 10.567545890808105,
+              "p95": 21.317529678344723,
+              "p99": 28.954083919525154,
+              "max": 30.06887435913086
+            },
+            "hits_per_response": {
+              "min": 570,
+              "median": 1285.0
+            },
+            "client_send_lag_ms_p99": 3.1720685958862336,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 0.991,
+              "cores": 0.248,
+              "ms_per_request": 9.9086
+            },
+            "client_limited": false,
+            "sample_count": 2,
+            "pass": true
+          },
+          {
+            "target_qps": 50.0,
+            "sent": 200,
+            "ok": 200,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 50.0,
+            "latency_ms": {
+              "p50": 9.146451950073242,
+              "p95": 20.868551731109616,
+              "p99": 56.886482238769425,
+              "max": 76.10416412353516
+            },
+            "hits_per_response": {
+              "min": 570,
+              "median": 2000.0
+            },
+            "client_send_lag_ms_p99": 4.131517410278311,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 1.15,
+              "cores": 0.288,
+              "ms_per_request": 5.7519
+            },
+            "client_limited": false,
+            "sample_count": 3,
+            "pass": true
+          },
+          {
+            "target_qps": 50.0,
+            "sent": 200,
+            "ok": 200,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 50.0,
+            "latency_ms": {
+              "p50": 9.004473686218262,
+              "p95": 20.259559154510498,
+              "p99": 76.21011495590193,
+              "max": 95.51119804382324
+            },
+            "hits_per_response": {
+              "min": 570,
+              "median": 2000.0
+            },
+            "client_send_lag_ms_p99": 22.784914970397768,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 1.077,
+              "cores": 0.269,
+              "ms_per_request": 5.3835
+            },
+            "client_limited": false,
+            "sample_count": 3,
+            "pass": true
+          },
+          {
+            "target_qps": 100.0,
+            "sent": 400,
+            "ok": 400,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 100.0,
+            "latency_ms": {
+              "p50": 10.585784912109375,
+              "p95": 81.43497705459573,
+              "p99": 130.85839271545407,
+              "max": 170.28403282165527
+            },
+            "hits_per_response": {
+              "min": 541,
+              "median": 1041.0
+            },
+            "client_send_lag_ms_p99": 8.12871932983398,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 1.811,
+              "cores": 0.453,
+              "ms_per_request": 4.5271
+            },
+            "client_limited": false,
+            "sample_count": 5,
+            "pass": false
+          }
+        ],
+        "capacity": 50.0,
+        "trace": "4d8451dccea659d88c54a1781b710a1adb780b336b19bc77bf0b41f551f9db7b",
+        "harness_tree": "7e064062c6ffb73b4a8f8ac7907cc35813589d73"
+      },
+      "cross": {
+        "target": "cross",
+        "profile": "title",
+        "complete": true,
+        "rates": [
+          25.0,
+          50.0,
+          100.0,
+          200.0
+        ],
+        "digest_format": "ranked ids and scores",
+        "client_build": null,
+        "warm": "1",
+        "load_client": "aiohttp",
+        "dataset": "esci-sample",
+        "products": 48639,
+        "depth": 2000,
+        "client": [
+          0,
+          1,
+          2
+        ],
+        "server": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "seconds": 4.0,
+        "repeats": 2,
+        "sla": 100.0,
+        "quality": {
+          "ndcg@10": 0.48933925644573967,
+          "n_ndcg@10": 500,
+          "exact_recall@2000": 0.8753282779749164,
+          "n_exact_recall@2000": 500
+        },
+        "digest": "988d81b192884fae8365a844d34a69416d1baf2ce6c709d858539cedf2a5df2e",
+        "runs": [
+          {
+            "target_qps": 25.0,
+            "sent": 100,
+            "ok": 100,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 25.0,
+            "latency_ms": {
+              "p50": 76.62320137023926,
+              "p95": 147.81944751739502,
+              "p99": 180.33193826675432,
+              "max": 212.50271797180176
+            },
+            "hits_per_response": {
+              "min": 570,
+              "median": 1285.0
+            },
+            "client_send_lag_ms_p99": 5.813846588134766,
+            "errors_by": {},
+            "client": "aiohttp",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 1.814,
+              "cores": 0.453,
+              "ms_per_request": 18.1377
+            },
+            "client_limited": false,
+            "sample_count": 2,
+            "pass": false
+          }
+        ],
+        "capacity": null,
+        "trace": "4d8451dccea659d88c54a1781b710a1adb780b336b19bc77bf0b41f551f9db7b",
+        "harness_tree": "30686269c29ed855ad1164c6b58d18d62261592d"
+      }
+    },
+    "quality_comparisons": [
+      {
+        "pair": [
+          "cpu",
+          "cross"
+        ],
+        "delta_ci": {
+          "ndcg@10": [
+            -0.003440220847540916,
+            0.0038734512111611805
+          ],
+          "exact_recall@2000": [
+            -0.0019606060606060607,
+            0.006
+          ]
+        },
+        "equivalent": true
+      }
+    ]
+  },
+  "native-title": {
+    "arms": {
+      "cpu": {
+        "target": "cpu",
+        "profile": "title",
+        "complete": true,
+        "rates": [
+          10.0,
+          25.0,
+          50.0,
+          100.0,
+          200.0
+        ],
+        "digest_format": "ranked ids and scores",
+        "client_build": "c5ef8726cc198d15bb00358b7ea8d0d72f45d33c3997f89a6ce6cc1bd1fff861",
+        "warm": "1",
+        "load_client": "native",
+        "encoding": "identity",
+        "dataset": "esci-sample",
+        "products": 48639,
+        "depth": 2000,
+        "client": [
+          0,
+          1,
+          2
+        ],
+        "server": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "seconds": 5.0,
+        "repeats": 2,
+        "sla": 100.0,
+        "quality": {
+          "ndcg@10": 0.4896336164770302,
+          "n_ndcg@10": 500,
+          "exact_recall@2000": 0.8767020153486539,
+          "n_exact_recall@2000": 500
+        },
+        "digest": "27fdf34e39339105bd5ac6e85f95919308f17e2091725f99cac5880b992c24e1",
+        "runs": [
+          {
+            "target_qps": 10.0,
+            "sent": 50,
+            "ok": 50,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 10.0,
+            "latency_ms": {
+              "p50": 11.49141788482666,
+              "p95": 45.55523395538328,
+              "p99": 67.47416019439694,
+              "max": 74.99933242797852
+            },
+            "hits_per_response": {
+              "min": 570,
+              "median": 570.0
+            },
+            "client_send_lag_ms_p99": 3.710448741912839,
+            "errors_by": {},
+            "client": "native",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 0.074,
+              "cores": 0.015,
+              "ms_per_request": 1.4854
+            },
+            "client_limited": false,
+            "sample_count": 1,
+            "pass": true
+          },
+          {
+            "target_qps": 10.0,
+            "sent": 50,
+            "ok": 50,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 10.0,
+            "latency_ms": {
+              "p50": 10.520339012145996,
+              "p95": 20.272707939147942,
+              "p99": 28.086850643157955,
+              "max": 28.989791870117188
+            },
+            "hits_per_response": {
+              "min": 570,
+              "median": 570.0
+            },
+            "client_send_lag_ms_p99": 1.7641615867614737,
+            "errors_by": {},
+            "client": "native",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 0.035,
+              "cores": 0.007,
+              "ms_per_request": 0.6907
+            },
+            "client_limited": false,
+            "sample_count": 1,
+            "pass": true
+          },
+          {
+            "target_qps": 25.0,
+            "sent": 125,
+            "ok": 125,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 25.0,
+            "latency_ms": {
+              "p50": 9.581327438354492,
+              "p95": 23.22077751159668,
+              "p99": 62.33619689941423,
+              "max": 90.49344062805176
+            },
+            "hits_per_response": {
+              "min": 570,
+              "median": 1285.0
+            },
+            "client_send_lag_ms_p99": 28.13515663146989,
+            "errors_by": {},
+            "client": "native",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 0.082,
+              "cores": 0.016,
+              "ms_per_request": 0.6528
+            },
+            "client_limited": false,
+            "sample_count": 2,
+            "pass": true
+          },
+          {
+            "target_qps": 25.0,
+            "sent": 125,
+            "ok": 125,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 25.0,
+            "latency_ms": {
+              "p50": 9.064912796020508,
+              "p95": 17.89999008178711,
+              "p99": 60.46537399292011,
+              "max": 108.15620422363281
+            },
+            "hits_per_response": {
+              "min": 570,
+              "median": 1285.0
+            },
+            "client_send_lag_ms_p99": 2.7204608917236333,
+            "errors_by": {},
+            "client": "native",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 0.087,
+              "cores": 0.017,
+              "ms_per_request": 0.6978
+            },
+            "client_limited": false,
+            "sample_count": 2,
+            "pass": true
+          },
+          {
+            "target_qps": 50.0,
+            "sent": 250,
+            "ok": 250,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 50.0,
+            "latency_ms": {
+              "p50": 8.278965950012207,
+              "p95": 13.339793682098385,
+              "p99": 18.223359584808343,
+              "max": 26.650667190551758
+            },
+            "hits_per_response": {
+              "min": 570,
+              "median": 2000.0
+            },
+            "client_send_lag_ms_p99": 2.504622936248779,
+            "errors_by": {},
+            "client": "native",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 0.132,
+              "cores": 0.026,
+              "ms_per_request": 0.5284
+            },
+            "client_limited": false,
+            "sample_count": 3,
+            "pass": true
+          },
+          {
+            "target_qps": 50.0,
+            "sent": 250,
+            "ok": 250,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 50.0,
+            "latency_ms": {
+              "p50": 8.828163146972656,
+              "p95": 16.285026073455807,
+              "p99": 28.29389810562132,
+              "max": 33.07747840881348
+            },
+            "hits_per_response": {
+              "min": 570,
+              "median": 2000.0
+            },
+            "client_send_lag_ms_p99": 2.9792141914367654,
+            "errors_by": {},
+            "client": "native",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 0.112,
+              "cores": 0.022,
+              "ms_per_request": 0.4471
+            },
+            "client_limited": false,
+            "sample_count": 3,
+            "pass": true
+          },
+          {
+            "target_qps": 100.0,
+            "sent": 500,
+            "ok": 500,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 100.0,
+            "latency_ms": {
+              "p50": 8.525729179382324,
+              "p95": 25.45527219772336,
+              "p99": 57.525992393493645,
+              "max": 74.86820220947266
+            },
+            "hits_per_response": {
+              "min": 541,
+              "median": 1520.5
+            },
+            "client_send_lag_ms_p99": 4.091348648071285,
+            "errors_by": {},
+            "client": "native",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 0.273,
+              "cores": 0.055,
+              "ms_per_request": 0.5459
+            },
+            "client_limited": false,
+            "sample_count": 6,
+            "pass": true
+          },
+          {
+            "target_qps": 100.0,
+            "sent": 500,
+            "ok": 500,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 100.0,
+            "latency_ms": {
+              "p50": 8.329153060913086,
+              "p95": 17.504584789276105,
+              "p99": 55.523660182952845,
+              "max": 94.14386749267578
+            },
+            "hits_per_response": {
+              "min": 541,
+              "median": 1520.5
+            },
+            "client_send_lag_ms_p99": 2.513182163238524,
+            "errors_by": {},
+            "client": "native",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 0.188,
+              "cores": 0.038,
+              "ms_per_request": 0.376
+            },
+            "client_limited": false,
+            "sample_count": 6,
+            "pass": true
+          },
+          {
+            "target_qps": 200.0,
+            "sent": 1000,
+            "ok": 1000,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 200.0,
+            "latency_ms": {
+              "p50": 17.14932918548584,
+              "p95": 442.851185798645,
+              "p99": 687.1072506904602,
+              "max": 783.4370136260986
+            },
+            "hits_per_response": {
+              "min": 339,
+              "median": 1041.0
+            },
+            "client_send_lag_ms_p99": 3.163306713104247,
+            "errors_by": {},
+            "client": "native",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 0.485,
+              "cores": 0.097,
+              "ms_per_request": 0.4847
+            },
+            "client_limited": false,
+            "sample_count": 11,
+            "pass": false
+          }
+        ],
+        "capacity": 100.0,
+        "trace": "4d8451dccea659d88c54a1781b710a1adb780b336b19bc77bf0b41f551f9db7b",
+        "harness_tree": "e2a515f25df1dd46e69e675290b48663a2af94b4"
+      },
+      "cross": {
+        "target": "cross",
+        "profile": "title",
+        "complete": true,
+        "rates": [
+          10.0,
+          25.0,
+          50.0,
+          100.0,
+          200.0
+        ],
+        "digest_format": "ranked ids and scores",
+        "client_build": "c5ef8726cc198d15bb00358b7ea8d0d72f45d33c3997f89a6ce6cc1bd1fff861",
+        "warm": "1",
+        "load_client": "native",
+        "encoding": "identity",
+        "dataset": "esci-sample",
+        "products": 48639,
+        "depth": 2000,
+        "client": [
+          0,
+          1,
+          2
+        ],
+        "server": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "seconds": 5.0,
+        "repeats": 2,
+        "sla": 100.0,
+        "quality": {
+          "ndcg@10": 0.4898476901739561,
+          "n_ndcg@10": 500,
+          "exact_recall@2000": 0.8751464597930984,
+          "n_exact_recall@2000": 500
+        },
+        "digest": "6389bdf95407e85982c98292dc4f96417c5df1a9367b8c80d535858ae22bad5c",
+        "runs": [
+          {
+            "target_qps": 10.0,
+            "sent": 50,
+            "ok": 50,
+            "errors": 0,
+            "timeouts": 0,
+            "achieved_qps": 10.0,
+            "latency_ms": {
+              "p50": 73.73225688934326,
+              "p95": 147.18106985092157,
+              "p99": 179.01120901107788,
+              "max": 180.26041984558105
+            },
+            "hits_per_response": {
+              "min": 570,
+              "median": 570.0
+            },
+            "client_send_lag_ms_p99": 31.289961338043195,
+            "errors_by": {},
+            "client": "native",
+            "client_cpu": {
+              "cpus": 3,
+              "cpu_s": 0.06,
+              "cores": 0.012,
+              "ms_per_request": 1.2075
+            },
+            "client_limited": false,
+            "sample_count": 1,
+            "pass": false
+          }
+        ],
+        "capacity": null,
+        "trace": "4d8451dccea659d88c54a1781b710a1adb780b336b19bc77bf0b41f551f9db7b",
+        "harness_tree": "e2a515f25df1dd46e69e675290b48663a2af94b4"
+      }
+    },
+    "quality_comparisons": [
+      {
+        "pair": [
+          "cpu",
+          "cross"
+        ],
+        "delta_ci": {
+          "ndcg@10": [
+            -0.003964948253098549,
+            0.0035228689134200997
+          ],
+          "exact_recall@2000": [
+            -0.0017777777777777779,
+            0.006222222222222223
+          ]
+        },
+        "equivalent": true
+      }
+    ]
+  },
+  "writer_microseconds_per_reply_before_after_percent_delta": {
+    "deep-10": [
+      156.65561,
+      159.9071075,
+      2.075570418448458
+    ],
+    "deep-64": [
+      280.64126328125,
+      281.00975703125,
+      0.13130419443367902
+    ],
+    "faceted-10": [
+      24.076005000000002,
+      24.492525,
+      1.730021238988777
+    ],
+    "faceted-64": [
+      28.17810703125,
+      29.0555359375,
+      3.1138674619871187
+    ]
+  }
+}

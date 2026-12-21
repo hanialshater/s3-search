@@ -184,11 +184,13 @@ before any work). The JSON request stays the wire format; the DSL is a client of
 
 | Id | Item | Status | Claimed |
 |---|---|---|---|
-| M1 | Matched HTTP load, quality gates and Colab replay | claimed | Codex |
-| M2 | Consolidate native serialization and check parity | claimed | Codex |
+| M1 | Matched HTTP load, quality gates and Colab replay | in review | Codex |
+| M2 | Consolidate native serialization and check parity | in review | Codex |
 
 Pre-change referee fast at 575ddcd passed 226 with 2 skips. Development hypotheses before measurement:
 the tuned CPU engine and OpenSearch cross_fields will differ by under 0.02 absolute nDCG@10 on the sample
 (falsified at or above 0.02). The shared formatter will preserve every golden byte (any difference fails).
 At a fixed passing load reject a candidate with over 5% median p99 regression or lower sustainable rate.
 GPU results and production speedups remain open until measured.
+
+[CPU run and checks](MATCHED.md). GPU comparison and regression gate remain open. No change to main.
