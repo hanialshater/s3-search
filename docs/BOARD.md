@@ -266,4 +266,4 @@ Keep the previous 0.1 alias field weight, 0.3 query boost and 10% DF ceiling.
 |---|---|---|---|
 | SIRA8 | Exact dense retrieval, fixed-budget fusion and top-20 Qwen | done | Codex 2026-12-21 |
 | SIRA9 | Decider Flash listwise vs Qwen and frozen expanded BM25F + DenseOn, 240 ESCI queries | done | Codex 2026-12-21 |
-| G4 | Five-phase GPU hybrid notebook and benchmarks. Baseline referee fast 244 passed, 1 skipped | claimed | Codex 2026-12-21 |
+| G4 | Five-phase GPU hybrid notebook and benchmarks. Baseline referee fast 244 passed, 1 skipped | notebook ready, GPU results pending | Codex 2026-12-21 |
