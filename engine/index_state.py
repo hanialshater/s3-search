@@ -495,23 +495,14 @@ class IndexState:
                 p.missing[field][loc] = b.asarray(miss[sel])
         self._value_codes.pop(field, None)          # refreshed on next use, for this field only
 
-    def tombstone(self, ids, parts=None) -> int:
-        """Mark live copies of ``ids`` dead (in ``parts`` only, if given), without a relayout. Unknown or dead ids
-        are ignored. Returns how many copies died."""
-        n = 0
-        for i in ids:
-            s = self.pos.get(i)
-            if s is not None:
-                p, loc = self.owner(s)
-                if (parts is None or p in parts) and p.local_live[loc]:
-                    p.local_live[loc] = False
-                    n += 1
-        return n
-
     def delete(self, ids) -> None:
         """Ids must be known (the caller checks); already-deleted ids are a no-op. Statistics are live-only and
         updated incrementally (equal to a rebuild)."""
-        self.delete_incremental(ids)
+        slots = [self.pos[i] for i in ids if i in self.pos]
+        if slots:
+            self._kill(slots)
+            self._finish()
+            self._sync_nested()
 
     # ---- nested documents (S9-5)
     def _sync_nested(self) -> None:
@@ -836,13 +827,6 @@ class IndexState:
             child_old = [child.parts[k] for k in old_k]
             child.replace_parts(child_old, Part(p.seg.nested[path], self.b) if p is not None else None)
         self._sync_nested()
-
-    def delete_incremental(self, ids) -> None:
-        slots = [self.pos[i] for i in ids if i in self.pos]
-        if slots:
-            self._kill(slots)
-            self._finish()
-            self._sync_nested()
 
     def value_codes(self, field: str):
         """For a numeric field: ``(codes int64[N] on the device, 0 = missing; keys list)``, codes in ascending value

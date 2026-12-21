@@ -7,6 +7,8 @@ import os
 import numpy as np
 import torch
 
+from . import ENV_BUDGET
+
 DTYPES = {"bool": torch.bool, "uint8": torch.uint8, "int32": torch.int32, "int64": torch.int64,
           "float16": torch.float16, "float32": torch.float32, "float64": torch.float64}
 
@@ -22,7 +24,6 @@ class TorchBackend:
         # on a blocking event and the thread sleeps. Off by default: the A100 profile at 3bfeea4 measured no host CPU
         # saved at depth 2,000 (1.224 against 1.248 ms per request, the process CPU-bound by its own work) and
         # 0.34 ms more batch-1 latency. S3_CUDA_BLOCKING_SYNC=1 turns it on. Results are the same either way.
-        import os
         self.blocking_sync = self.device.type == "cuda" and os.environ.get("S3_CUDA_BLOCKING_SYNC", "0") == "1"
 
     # ---- creation and transfer
@@ -205,10 +206,6 @@ class TorchBackend:
         reads the keys' maximum from the device to size its result (12 ms of host CPU per batch at 4d5ce23)."""
         return torch.zeros(n, dtype=torch.int32, device=self.device).scatter_add_(0, keys, mask.to(torch.int32))
 
-    def accumulator(self, n):
-        return torch.zeros(n, dtype=torch.float32 if self.accumulate == "float32" else torch.float64,
-                           device=self.device)
-
     def add_unique(self, out, keys, values):
         out[keys] = out[keys] + values.to(out.dtype)
 
@@ -284,7 +281,7 @@ class TorchBackend:
         return int(a.element_size() * a.numel())
 
     def memory_budget(self):
-        env = os.environ.get("S3_SEARCH_DEVICE_BUDGET")
+        env = os.environ.get(ENV_BUDGET)
         if env:
             return int(env)
         if self.device.type == "cuda":

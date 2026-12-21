@@ -199,12 +199,6 @@ def _store_encoders(store, mapping: Mapping, encoder) -> dict[str, Encoder]:
     return encs
 
 
-def encoder_names(mapping: dict | Mapping, encoder: Encoder | dict | None = None, store=None) -> dict[str, str]:
-    m = as_mapping(mapping)
-    return {vf: resolve_encoder(encoder, vf, s["model"], m.fields[vf].dim, store).name
-            for vf, s in m.embeddings.items()}
-
-
 def _record_encoders(store, encs: dict[str, Encoder], fitted_here: set[str]) -> None:
     """After a batch committed: the encoder's name in ``meta("encoder.<field>")`` and, for an encoder fitted by
     this batch, its arrays in ``blob("encoder.<field>")`` (the indexer puts them in the segment, for ``neural``)."""

@@ -6,6 +6,8 @@ import os
 
 import numpy as np
 
+from . import ENV_BUDGET
+
 DTYPES = {"bool": np.bool_, "uint8": np.uint8, "int32": np.int32, "int64": np.int64, "uint32": np.uint32,
           "float16": np.float16, "float32": np.float32, "float64": np.float64}
 
@@ -133,9 +135,6 @@ class NumpyBackend:
             return out
         return np.bincount(keys, weights=values, minlength=n).astype(np.float32)
 
-    def accumulator(self, n):
-        return np.zeros(n, np.float32 if self.accumulate == "float32" else np.float64)
-
     def add_unique(self, out, keys, values):
         out[keys] += np.asarray(values, out.dtype)
 
@@ -225,7 +224,7 @@ class NumpyBackend:
         return int(a.nbytes)
 
     def memory_budget(self):
-        env = os.environ.get("S3_SEARCH_DEVICE_BUDGET")
+        env = os.environ.get(ENV_BUDGET)
         return int(env) if env else int(0.5 * _available_ram())
 
     def synchronize(self):

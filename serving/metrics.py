@@ -64,11 +64,6 @@ class Metrics:
                 return self._counters[name].get(_labels(labels), 0.0)
             return self._gauges.get(name, {}).get(_labels(labels), 0.0)
 
-    def hist_count(self, name: str, **labels: str) -> int:
-        with self._lock:
-            row = self._hist.get(name, {}).get(_labels(labels))
-            return int(row[-1]) if row else 0
-
     def render(self) -> str:
         out: list[str] = []
         with self._lock:

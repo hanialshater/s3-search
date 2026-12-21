@@ -24,7 +24,6 @@ Array = Any  # numpy.ndarray on "cpu", torch.Tensor on "torch-cpu" and "cuda"
 DEVICES = ("cpu", "torch-cpu", "cuda")
 ENV_DEVICE = "S3_SEARCH_DEVICE"
 ENV_BUDGET = "S3_SEARCH_DEVICE_BUDGET"
-ENV_FAST = "S3_SEARCH_FAST"
 
 
 from ..errors import DeviceUnavailable, OverBudget  # noqa: E402  (one home for the named errors)
@@ -93,9 +92,6 @@ class Backend(Protocol):
     def segment_count_where(self, keys: Array, mask: Array, n: int) -> Array:
         """S6-17: ``segment_count(keys[mask], n)`` without a boolean index (which reads the device to size its
         result)."""
-
-    def accumulator(self, n: int) -> Array:
-        """S6-13: ``zeros(n)`` in the accumulation dtype (float64, or float32 with ``accumulate="float32"``)."""
 
     def add_unique(self, out: Array, keys: Array, values: Array) -> None:
         """S6-13: ``out[keys] += values`` in place, for keys that are distinct (a gather, an add and a scatter: no

@@ -49,7 +49,7 @@ Decision record: `docs/decisions/2026-11-09-gpu-portable-backend.md`.
   float atomics). Across devices scores agree to `rtol=1e-5`; ids agree exactly except inside groups whose scores are
   within that tolerance, which the contract compares as tie groups.
 - **Fast paths** (S6: CUDA graphs, fused kernels, a compiled encoder) replace a backend method or an operator behind
-  the same signature, are switched by `S3_SEARCH_FAST=0|1`, and are checked against the `"cpu"` path by the same tests.
+  the same signature. For example, `S3_TRITON_FUSED_LEXICAL=0` disables fused lexical scoring. The CPU path is the reference.
 - **Memory is planned, not discovered.** A segment declares `device_nbytes` (§4). `Backend.memory_budget() -> int`
   is the bytes the index may use on that device (`S3_SEARCH_DEVICE_BUDGET` overrides; default 80% of free CUDA memory,
   50% of available RAM on CPU). Loading checks `device_nbytes + work_nbytes <= budget`; the updater checks
