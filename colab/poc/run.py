@@ -45,7 +45,7 @@ def data():
 def compare(ds, runs, path):
     labels = loader.fit_judgments(ds)
     report = {}
-    for arm in ARMS:
+    for arm in runs:
         assert runs[arm].keys() == labels.keys()
         scores = metrics.score_run(runs[arm], labels, recall_ks=(10, 100))
         report[arm] = scores
@@ -57,7 +57,7 @@ def compare(ds, runs, path):
     (out / path).write_text(json.dumps(report))
 
 
-def production(ds, docs, queries, engine):
+def production(ds, docs, queries, engine, *, query_only=False):
     fb = matched.fb
     fb.K = DEPTH
     cache = {
@@ -66,10 +66,13 @@ def production(ds, docs, queries, engine):
     }
     frequencies = []
     aliases, extra, _ = sira.ground(ds, cache, "poc", "1", 0.10, frequencies=frequencies)
+    if query_only:
+        out = Path(os.environ["SIRA_REPORT_DIR"])
+        (out / f"{engine}-terms.json").write_text(json.dumps({int(r.query_id): extra[0][r.query] for r in ds.fit.itertuples()}))
     print("changed", sum(map(bool, aliases)), [sum(map(bool, x.values())) for x in extra], flush=True)
     runs = {}
     fit = list(ds.fit.drop_duplicates("query_id").itertuples())
-    for doc in (False, True):
+    for doc in ((False,) if query_only else (False, True)):
         index = copy.copy(ds)
         if doc:
             index.catalogue = ds.catalogue.assign(search_aliases=aliases)

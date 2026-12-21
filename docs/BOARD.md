@@ -252,4 +252,4 @@ Keep the previous 0.1 alias field weight, 0.3 query boost and 10% DF ceiling.
 
 | Id | Item | Status | Claimed |
 |---|---|---|---|
-| SIRA6 | Freeze query proposals for three full-index comparisons | claimed | Codex 2026-12-21 |
+| SIRA6 | 1,188 assistant expansions | [done](../colab/assistant/README.md) | |
