@@ -7,7 +7,7 @@ from colab.assistant.rerank import score
 
 OUT = Path("results/dense")
 LEXICAL = ("bm25", "expanded")
-DENSE = ("denseon", "bge", "qwenemb")
+DENSE = ("denseon",)
 
 
 def read(name):

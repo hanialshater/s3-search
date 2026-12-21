@@ -20,9 +20,7 @@ SIRA_ROUNDS=3 python -m colab.assistant.run esci s3
 cp results/assistant/s3-baseline-candidates.json results/dense/bm25.json
 cp results/assistant/s3-candidates.json results/dense/expanded.json
 python -m colab.assistant.rerank results/dense/expanded.json results/dense/qwen.jsonl
-for model in bge denseon qwenemb; do
-  python -m colab.assistant.dense "$model" || exit 1
-done
+python -m colab.assistant.dense denseon
 python -m colab.assistant.fusion
 python -m colab.assistant.dense_report
 python -m unittest colab.assistant.test_dense
@@ -30,16 +28,15 @@ python -m unittest colab.assistant.test_dense
 
 Use a fresh results/dense directory for a new experiment. Fusion resumes from
 extra.jsonl only for an identical configuration. The archived runs include the
-five original lists, two sets of reranker scores and dense timings. Extract at
+three original lists, two sets of reranker scores and dense timings. Extract at
 the repository root to regenerate tables with just dense_report and the dataset.
 
 ## What was measured
 
 * S3 uses the tuned multi-field BM25F request. Expansion uses the frozen terms
-  at weight 0.3. All dense models see the original query and titles only, with
-  model-specific prompts. Encode up to 64 tokens per title in BF16. Reuse identical
-  titles, then restore every product ID. Pool CLS for BGE-small-en-v1.5 and DenseOn,
-  last nonpadding token for Qwen3-Embedding-0.6B. Search every normalized FP32
+  at weight 0.3. DenseOn sees the original query and titles only, with
+  query: and document: prefixes. Encode up to 64 tokens per title in BF16. Reuse identical
+  titles, then restore every product ID. Pool the CLS token. Search every normalized FP32
   vector by dot product with stable catalogue-order ties.
 * Each hybrid sums reciprocal ranks 1/(60+rank) over two lists of up to 100,
   with one-based ranks, lexical first on ties. Keep 100. The larger union is
