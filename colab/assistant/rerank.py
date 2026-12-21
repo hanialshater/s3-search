@@ -30,7 +30,7 @@ def load(path):
     return runs, names, titles, labels
 
 
-def score(path, output, model):
+def score(path, output, model, *, append=False):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, DynamicCache
 
@@ -72,9 +72,13 @@ def score(path, output, model):
 
     order = sorted(runs)
     random.Random(42).shuffle(order)
-    with torch.inference_mode(), open(output, "w") as f:
-        for i, k in enumerate(order):
-            p = runs[k][:20]
+    jobs = [
+        (k, runs[k][j : j + 20])
+        for k in order
+        for j in range(0, len(runs[k]) if append else min(20, len(runs[k])), 20)
+    ]
+    with torch.inference_mode(), open(output, "a" if append else "w") as f:
+        for i, (k, p) in enumerate(jobs):
             if i == 0:
                 evaluate(names[k], [titles[d] for d in p], True)
             start = time.perf_counter()

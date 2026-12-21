@@ -100,8 +100,9 @@ def production(ds, docs, queries, engine, *, query_only=False):
                         hits = [str(h["_id"]) for h in fb.hits_of(data)]
                         assert len(hits) == len(set(hits)) <= DEPTH
                         runs[arm][int(row.query_id)] = hits
-                    if query_only and expand:
-                        (out / f"{engine}-candidates.json").write_text(json.dumps(runs[arm]))
+                    if query_only:
+                        suffix = "candidates" if expand else "baseline-candidates"
+                        (out / f"{engine}-{suffix}.json").write_text(json.dumps(runs[arm]))
                     print(engine, arm, "done", flush=True)
                 from colab.poc.latency import measure
 
