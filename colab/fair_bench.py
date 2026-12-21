@@ -446,7 +446,7 @@ def _aiohttp_accept_encoding() -> str:
 def _bodies_file(bodies) -> str:
     """The request bodies, length-prefixed, for the native client (the same bytes aiohttp sends)."""
     import struct
-    path = "/content/fair-bodies.bin"
+    path = f"{WORK}/fair-bodies.bin"
     with open(path, "wb") as f:
         f.write(struct.pack("<I", len(bodies)))
         for b in bodies:
@@ -463,8 +463,8 @@ def _load_native(url, bodies, rate, duration, client_cpus, t0):
     if RESPONSE["kind"] == "vespa":
         raise RuntimeError("the native client has no coverage check: not for Vespa (the steward's ruling)")
     _NATIVE_RUN[0] += 1                                     # a file per run, not per rate (the steward's note)
-    out = f"/content/fair-client-native-{_NATIVE_RUN[0]}.json"
-    rec = f"/content/fair-records-{int(rate)}-run{_NATIVE_RUN[0]}.csv"
+    out = f"{WORK}/fair-client-native-{_NATIVE_RUN[0]}.json"
+    rec = f"{WORK}/fair-records-{int(rate)}-run{_NATIVE_RUN[0]}.csv"
     cmd = ["taskset", "-c", ",".join(map(str, client_cpus)), lg["binary"], "--url", url, "--bodies",
            _bodies_file(bodies), "--rate", repr(float(rate)), "--duration", repr(float(duration)), "--t0", repr(t0),
            "--threads", str(len(client_cpus)), "--out", out, "--records", rec, "--sample-every", str(SAMPLE_EVERY),

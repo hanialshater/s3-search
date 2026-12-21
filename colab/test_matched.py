@@ -63,3 +63,22 @@ def test_ab():
     for r in b["runs"]:
         r["latency_ms"]["p99"] = 85
     assert regression(a, b) == "p99 regression"
+
+
+def test_colab_options_do_not_collide_with_profiler():
+    import subprocess
+    import sys
+
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from colab import matched",
+            "gpu",
+            "--retrieval=title",
+            "--client=native",
+            "--depths=2000",
+            "--hostpath=1",
+        ],
+        check=True,
+    )

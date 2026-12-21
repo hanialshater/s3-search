@@ -89,7 +89,7 @@ def os_target(ds, cpus, name):
             template = json.loads(Path("referee/requests/opensearch-cross-fields-tuned.json").read_text())
 
             def query(q):
-                if fb.opt("profile", "tuned") == "title":
+                if fb.opt("retrieval", "tuned") == "title":
                     return {"match": {"product_title": q}}
                 return {"multi_match": {**template["query"]["multi_match"], "query": q}}
 
@@ -159,7 +159,7 @@ def run():
         raise ValueError("use strictly increasing offered loads")
     if fb.CLIENT == "native":
         fb.build_loadgen()  # compile before setting the first request deadline
-    title = fb.opt("profile", "tuned") == "title"
+    title = fb.opt("retrieval", "tuned") == "title"
     if title and name in ("cpu", "gpu"):
         sys.argv.extend(
             ["--engine-request=referee/requests/title-only.json", '--engine-bm25={"k1":1.2,"b":0.75}']
