@@ -1,4 +1,4 @@
-"""Frozen assistant expansions. Quality only, on the full ESCI sample."""
+"""Frozen or locally generated expansions on the full ESCI sample."""
 
 import copy
 import json
@@ -60,7 +60,8 @@ def production(ds, docs, queries, engine):
         sira.key("poc", "1", kind, text): {"raw": ", ".join((queries if kind == "query" else docs)[ident])}
         for kind, ident, text in sira.inputs(ds)
     }
-    aliases, extra, _ = sira.ground(ds, cache, "poc", "1", 0.10)
+    frequencies = []
+    aliases, extra, _ = sira.ground(ds, cache, "poc", "1", 0.10, frequencies=frequencies)
     print("changed", sum(map(bool, aliases)), [sum(map(bool, x.values())) for x in extra], flush=True)
     runs = {}
     fit = list(ds.fit.drop_duplicates("query_id").itertuples())
@@ -76,7 +77,7 @@ def production(ds, docs, queries, engine):
             fb.SERVE_DIR = fb.WORK / "serve"
             server = sorted(os.sched_getaffinity(0))[1:]
             if engine == "s3":
-                proc, url, base, _ = fb.engine_target(index, server, "cpu")
+                proc, url, base, _ = fb.engine_target(index, server, os.getenv("SIRA_DEVICE", "cpu"))
             else:
                 fb.OS_HOME = Path(os.environ["OS_HOME"]).resolve()
                 proc, url, base = matched.os_target(index, server, "cross")
@@ -93,6 +94,16 @@ def production(ds, docs, queries, engine):
                         assert len(hits) == len(set(hits)) <= DEPTH
                         runs[arm][int(row.query_id)] = hits
                     print(engine, arm, "done", flush=True)
+                from colab.poc.latency import measure
+
+                rounds = int(os.getenv("SIRA_ROUNDS", "0"))
+                if rounds:
+                    generate = None
+                    if os.getenv("SIRA_REV"):
+                        from colab.poc.live import live_query
+
+                        generate = live_query(frequencies[doc], 0.10 * len(ds.catalogue))
+                    measure(engine, url, base, fit, doc, extra[doc], rounds, generate)
             finally:
                 fb.stop(proc)
     compare(ds, runs, engine + ".json")
@@ -138,7 +149,14 @@ def reference(ds, docs, queries, order):
 
 if __name__ == "__main__":
     target = sys.argv[1]
-    if target in ("s3", "opensearch"):
-        production(*data(), target)
+    inputs = data()
+    if os.getenv("SIRA_REV"):
+        from colab.poc.live import proposals
+
+        proposals(*inputs, prepare=target == "prepare")
+    if target == "prepare":
+        assert os.getenv("SIRA_REV")
+    elif target in ("s3", "opensearch"):
+        production(*inputs, target)
     else:
-        reference(*data(), int(target))
+        reference(*inputs, int(target))

@@ -132,7 +132,7 @@ def candidates(raw, existing, df, limit, query):
     return " ".join(words)
 
 
-def ground(ds, cache, model, revision, tau):
+def ground(ds, cache, model, revision, tau, *, frequencies=None):
     """Build both query dictionaries against the actual respective indexed vocabulary."""
     raw = {"doc": {}, "query": {}}
     used = {}
@@ -158,6 +158,8 @@ def ground(ds, cache, model, revision, tau):
     final = df.copy()
     for a in aliases:
         final.update(set(analyze(a)))
+    if frequencies is not None:
+        frequencies.extend((df, final))
     queries = [
         {q: candidates(r, q, counts, limit, True) for q, r in raw["query"].items()} for counts in (df, final)
     ]
