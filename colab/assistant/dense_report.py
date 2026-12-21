@@ -79,6 +79,7 @@ def main():
         for stage, ref, refstage in [
             ("qwen", name, "first"),
             ("first", "expanded", "first"),
+            ("first", "expanded", "qwen"),
             ("qwen", "expanded", "qwen"),
         ]:
             diff = pivot[name, stage] - pivot[ref, refstage]
