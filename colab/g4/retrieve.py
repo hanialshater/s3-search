@@ -163,6 +163,16 @@ def main():
         run("title", title, replay)
         del plain
     hybrid = Hybrid(ds, terms)
+    if not (ROOT / "query.pt").exists():
+        queries = torch.cat(
+            [
+                hybrid.encode(
+                    [hybrid.qpre + q[k] for k in allkeys[i : i + 64]], 128
+                ).cpu()
+                for i in range(0, len(allkeys), 64)
+            ]
+        )
+        torch.save(dict(zip(allkeys, queries.unbind())), ROOT / "query.pt")
     for name in ["raw", "expanded", "dense", "raw_rrf", "hybrid", "half", "weighted"]:
         run(
             name,
