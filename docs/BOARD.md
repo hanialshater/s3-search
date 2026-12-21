@@ -246,4 +246,4 @@ Keep the previous 0.1 alias field weight, 0.3 query boost and 10% DF ceiling.
 
 | Id | Item | Status | Claimed |
 |---|---|---|---|
-| SIRA5 | SciFact, FiQA and individual product expansion | claimed | Codex 2026-12-21 |
+| SIRA5 | SciFact, FiQA and individual product expansion | [CPU checks complete, full 35B pending](../colab/REPRODUCTION.md) | |
