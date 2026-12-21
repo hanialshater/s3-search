@@ -108,7 +108,7 @@ def run(folder, tokenizer):
     runs, queries, titles, _ = load(prepare())
     # Mirror Qwen's leading space and first 48 title tokens.
     qtok = Tokenizer.from_file(str(Path(tokenizer) / "tokenizer.json"))
-    predict = model(Path(folder), smoke)
+    predict = model(Path(folder))
     order = sorted(runs)
     random.Random(42).shuffle(order)
 
