@@ -52,7 +52,7 @@ def compare(ds, runs, path):
         change = paired(report["baseline"]["per_query"], scores["per_query"])
         scores["paired"] = change
         print(path, arm, scores["mean"], change, flush=True)
-    out = Path("results/poc")
+    out = Path(os.getenv("SIRA_REPORT_DIR", "results/poc"))
     out.mkdir(parents=True, exist_ok=True)
     (out / path).write_text(json.dumps(report))
 
