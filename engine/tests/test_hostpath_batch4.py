@@ -136,6 +136,12 @@ def _resp(ids, sc, sort, total=None, aggs=False):
     return r
 
 
+def test_nested_hits_marker_falls_back_to_whole_body():
+    resp = _resp(np.array([b"a"], "S1"), np.array([1.0], np.float32), [])
+    resp["aggregations"] = {"hits": "\x00s3-hits\x00"}
+    _same([("search", 1, "ok", resp, ("seg", 1), 0.1)])
+
+
 def test_the_platforms_unit_case():
     a_ids = np.array([b"B001", b"B002", b"B003"], "S4")
     a_sc = np.array([3.5, 2.0, 1.0], np.float32)

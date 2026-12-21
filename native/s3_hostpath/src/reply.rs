@@ -34,7 +34,7 @@ use std::time::Instant;
 use pyo3::types::{PyBool, PyByteArray, PyBytes, PyDict, PyFloat, PyList, PyLong, PyString, PyTuple};
 
 const PLACEHOLDER: &str = "\u{0}s3-hits\u{0}";
-const MARKER: &[u8] = b"\"hits\":\"\\u0000s3-hits\\u0000\"";
+const MARKER: &str = "\"hits\":\"\\u0000s3-hits\\u0000\"";
 const MAX_DEPTH: usize = 512;
 
 // Development timing (batch4_profile): nanoseconds spent per phase, summed over calls.
@@ -628,21 +628,10 @@ fn ok_reply(ctx: &Ctx, msg: &Bound<PyAny>, rows: &mut Vec<Row>) -> PyResult<Rec>
         let mut text = Vec::with_capacity(256);
         shell(ctx, &mut text, rd, hits.downcast::<PyDict>()?)?;
         lap(2, &mut t);
-        let mut count = 0;
-        let mut at = 0;
-        let mut i = 0;
-        while i + MARKER.len() <= text.len() {
-            if text[i] == b'"' && text[i + 1] == b'h' && &text[i..i + MARKER.len()] == MARKER {
-                count += 1;
-                at = i;
-                i += MARKER.len();
-            } else {
-                i += 1;
-            }
-        }
-        if count == 1 {
-            let pre = format!("{}\"hits\":", std::str::from_utf8(&text[..at]).map_err(|_| PyValueError::new_err("utf8"))?);
-            let post = std::str::from_utf8(&text[at + MARKER.len()..]).map_err(|_| PyValueError::new_err("utf8"))?;
+        let text = std::str::from_utf8(&text).map_err(|_| PyValueError::new_err("utf8"))?;
+        // A second marker in user data makes the split ambiguous. Fall back to the whole body.
+        if let Some((before, post)) = text.split_once(MARKER).filter(|(_, post)| !post.contains(MARKER)) {
+            let pre = format!(r#"{}"hits":"#, before);
             meta.extend_from_slice(b",\"pre\":");
             esc(&mut meta, &pre);
             meta.extend_from_slice(b",\"post\":");
@@ -669,6 +658,8 @@ fn ok_reply(ctx: &Ctx, msg: &Bound<PyAny>, rows: &mut Vec<Row>) -> PyResult<Rec>
 struct Collected {
     recs: Vec<Rec>,
     rows: Vec<Row>,
+    width: usize,
+    keys: Vec<(usize, u8)>,
 }
 
 fn make_ctx<'py>(py: Python<'py>, ctx: &Bound<'py, PyTuple>) -> PyResult<Ctx<'py>> {
@@ -736,22 +727,23 @@ fn collect<'py>(py: Python<'py>, msgs: &Bound<'py, PyAny>, ctx: &Bound<'py, PyTu
     if w > u16::MAX as usize {
         return Err(PyValueError::new_err("ids too wide"));
     }
-    if shared_keys(&rows).len() > 254 {
+    let keys = shared_keys(&rows);
+    if keys.len() > 254 {
         return Err(PyValueError::new_err("too many shared columns"));
     }
     if rows.iter().any(|r| r.cols.len() > 255) {
         return Err(PyValueError::new_err("too many sort columns"));
     }
-    Ok(Collected { recs, rows })
+    Ok(Collected { recs, rows, width: w, keys })
 }
 
 /// The kind 4 frame (its u32 length, then the payload) for a collected batch: no Python object, no failure. Laid out
 /// in one buffer; every 8-byte alignment is of the payload's offset, as binproto.batch4's pad8.
 fn frame(c: &Collected) -> Vec<u8> {
     let (recs, rows) = (&c.recs, &c.rows);
-    let w = rows.iter().map(|r| r.w0).max().unwrap_or(1).max(1);
+    let w = c.width;
     let h_total: usize = rows.iter().map(|r| r.h).sum();
-    let keys = shared_keys(rows);
+    let keys = &c.keys;
     let meta_len: usize = recs.iter().map(|r| match r {
         Rec::Hits { meta, .. } => meta.len() + 32,
         Rec::Whole { meta, body, .. } => meta.len() + body.len() + 32,
@@ -784,11 +776,12 @@ fn frame(c: &Collected) -> Vec<u8> {
         out.extend_from_slice(&r.s32);
     }
     out.push(keys.len() as u8);
-    let mut offs = vec![0usize];
+    let mut offs = Vec::with_capacity(rows.len() + 1);
+    offs.push(0usize);
     for r in rows {
         offs.push(offs.last().unwrap() + r.h);
     }
-    for &(k, kind) in &keys {
+    for &(k, kind) in keys {
         let flags = if rows.iter().any(|r| r.cols.get(k).map_or(false, |c| c.kind == kind && c.miss.is_some())) {
             1u8
         } else {
@@ -797,13 +790,11 @@ fn frame(c: &Collected) -> Vec<u8> {
         out.push(kind);
         out.push(flags);
         pad(&mut out);
-        let at = out.len();
-        out.resize(at + 8 * h_total, 0);
-        for (ri, r) in rows.iter().enumerate() {
-            if let Some(c) = r.cols.get(k) {
-                if c.kind == kind {
-                    out[at + 8 * offs[ri]..at + 8 * offs[ri + 1]].copy_from_slice(&c.vals);
-                }
+        for r in rows {
+            if let Some(c) = r.cols.get(k).filter(|c| c.kind == kind) {
+                out.extend_from_slice(&c.vals);
+            } else {
+                out.resize(out.len() + 8 * r.h, 0);
             }
         }
         if flags == 1 {

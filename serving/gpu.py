@@ -134,11 +134,6 @@ def _read_into(sock: socket.socket, n: int) -> bytearray | None:
     return buf
 
 
-def _read_exact(sock: socket.socket, n: int) -> bytes | None:
-    b = _read_into(sock, n)
-    return None if b is None else bytes(b)
-
-
 def recv_msg(sock: socket.socket) -> Any | None:
     head = _read_into(sock, _HEAD.size)
     if head is None:
@@ -252,9 +247,6 @@ def _bin_bytes(msg, proto: int) -> bytes:
         from . import binproto
         msgs = msg[1] if msg[0] == "multi" else [msg]
         return hp.batch4(msgs) if hp is not None else binproto.batch4(msgs)
-    if proto == 2:                                              # S3B2: one frame per reply (sent back to back)
-        parts = msg[1] if msg[0] == "multi" else [msg]
-        return b"".join(hostpath.reply_frame(m, 2) for m in parts)
     if hp is not None:                                          # S3B1 under S3_HOSTPATH: the module writes the frames
         return hp.reply(msg[1] if msg[0] == "multi" else [msg])
     return hostpath.reply_frame(msg, 1)
