@@ -47,3 +47,30 @@ resumes interrupted runs only when inputs and settings are unchanged.
 PYTHONPATH="$FLASH/source/src:$PYTHONPATH" python -m colab.assistant.decider flash "$QWEN" --flash "$FLASH"
 python -m colab.assistant.decider_report
 ```
+
+For the single-field control run in the Qwen environment:
+
+```bash
+python -m colab.assistant.title_bm25 --engine-request=referee/requests/title-only.json '--engine-bm25={"k1":1.2,"b":{"product_title":0.75}}'
+python -m colab.assistant.decider_comparison
+```
+
+## Results on all 240 queries
+
+| System | nDCG@10 | Exact recall@10 | Exact recall@100 | Stage p50 | Stage p99 |
+|---|---:|---:|---:|---:|---:|
+| Title BM25 | .4616 | .4186 | .7454 | 9.11 ms | 20.90 ms |
+| Expanded BM25F + DenseOn | .5600 | .5067 | .8554 | 54.71 ms | 274.55 ms |
+| Hybrid + Qwen | .5558 | .5161 | .8554 | 2.44 s | 3.76 s |
+| Hybrid + Decider Flash | .6109 | .5368 | .8554 | 15.84 s | 21.46 s |
+
+The last two timings cover reranking alone. Flash improved nDCG@10 by .0509
+over the hybrid (95% interval .0275 to .0746) and .0551 over Qwen (.0355 to
+.0746). Its Recall@10 advantage over Qwen was less certain (−.0017 to .0415).
+Flash resumed after 97 queries with a fresh warmup. The hybrid replay matched
+every frozen ranking. The other Qwen rows reuse the earlier frozen scores.
+
+[Full comparison](decider-comparison.csv) · [Stage timings](decider-summary.csv) ·
+[Paired intervals](decider-paired.csv) · [All query measurements for both rerankers](decider-progress.csv)
+
+In the CSV, title_bm25 is single-field BM25 and bm25 is tuned multi-field BM25F.

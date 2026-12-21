@@ -1,0 +1,7 @@
+metric,system,reference,delta,low,high,wins,losses
+ndcg@10,flash,retrieval,0.0508805,0.0274950,0.0746442,139,79
+ndcg@10,flash,qwen,0.0551326,0.0354568,0.0745582,144,66
+ndcg@10,qwen,retrieval,-0.0042521,-0.0257178,0.0182872,104,116
+exact_recall@10,flash,retrieval,0.0300971,0.0063907,0.0553958,77,39
+exact_recall@10,flash,qwen,0.0206923,-0.0016944,0.0414905,77,29
+exact_recall@10,qwen,retrieval,0.0094048,-0.0137942,0.0350598,55,61
