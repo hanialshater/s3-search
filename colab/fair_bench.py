@@ -769,7 +769,7 @@ def engine_target(ds, server_cpus, device="cuda"):
     bm25 = json.loads(spec) if spec.strip().startswith("{") else json.loads(Path(spec).read_text())
     if spec != "referee/requests/bm25f-tuned.bm25.json":
         import hashlib
-        SERVE_DIR = Path(f"/content/serve-{hashlib.sha1(json.dumps(bm25, sort_keys=True).encode()).hexdigest()[:8]}")
+        SERVE_DIR = Path(f"{WORK}/serve-{hashlib.sha1(json.dumps(bm25, sort_keys=True).encode()).hexdigest()[:8]}")
     SERVE_DIR.mkdir(parents=True, exist_ok=True)
     m = copy.deepcopy(ds.mapping)
     m["_meta"]["engine"]["bm25"] = bm25

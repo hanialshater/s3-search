@@ -40,13 +40,14 @@ def os_target(ds, cpus, name):
             f"-Epath.data={fb.WORK}/osdata",
             f"-Enode.processors={len(cpus)}",
         ]
-        proc = subprocess.Popen(
-            cmd,
-            start_new_session=True,
-            stdout=open(fb.LOG, "w"),
-            stderr=subprocess.STDOUT,
-            env={**os.environ, "OPENSEARCH_JAVA_OPTS": "-Xms1g -Xmx1g"},
-        )
+        with open(fb.LOG, "w") as log:
+            proc = subprocess.Popen(
+                cmd,
+                start_new_session=True,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                env={**os.environ, "OPENSEARCH_JAVA_OPTS": "-Xms1g -Xmx1g"},
+            )
     try:
         fb.wait_until(lambda: adapter.server_version() == "2.19.1", "OpenSearch", 300, proc=proc, log=fb.LOG)
         ix = "matched-" + os.urandom(6).hex()
@@ -80,11 +81,18 @@ def os_target(ds, cpus, name):
             if lines:
                 flush()
             adapter._call("POST", f"/{ix}/_refresh")
-            query = lambda q: {"match": {"all_text": q}}
+
+            def query(q):
+                return {"match": {"all_text": q}}
         else:
             adapter.build_index(ds.catalogue, ds.mapping, name=ix)
             template = json.loads(Path("referee/requests/opensearch-cross-fields-tuned.json").read_text())
-            query = lambda q: {"multi_match": {**template["query"]["multi_match"], "query": q}}
+
+            def query(q):
+                if fb.opt("profile", "tuned") == "title":
+                    return {"match": {"product_title": q}}
+                return {"multi_match": {**template["query"]["multi_match"], "query": q}}
+
         fb.http_json("POST", f"{base}/{ix}/_forcemerge?max_num_segments=1", timeout=3600)
         if adapter._call("GET", f"/{ix}/_count")["count"] != len(ds.catalogue):
             raise RuntimeError("catalogue mismatch")
@@ -116,6 +124,7 @@ def quality(ds, url, body, n):
     fit = ds.fit.drop_duplicates("query_id").sort_values("query_id").sample(frac=1, random_state=481)
     labels = loader.fit_judgments(ds)
     runs = {}
+    signature = hashlib.sha256()
     for row in fit.iloc[:n].itertuples():
         raw = fb._post(url, json.dumps(body(row.query)).encode())[0]
         if not fb.full_coverage(raw):
@@ -133,13 +142,30 @@ def quality(ds, url, body, n):
         ]
         if len(set(ids)) != len(ids) or len(ids) > fb.K:
             raise ValueError("invalid result size or duplicates")
+        hits = fb.hits_of(data)
+        signature.update(
+            json.dumps(
+                [(pid, h.get("_score", h.get("relevance"))) for pid, h in zip(ids, hits)], allow_nan=False
+            ).encode()
+        )
         runs[int(row.query_id)] = ids
     scores = metrics.score_run(runs, {q: labels[q] for q in runs}, recall_ks=(fb.K,))
-    return scores, hashlib.sha256(json.dumps(runs).encode()).hexdigest()
+    return scores, signature.hexdigest()
 
 
 def run():
     name = sys.argv[1]
+    if fb.RATES != sorted(set(fb.RATES)):
+        raise ValueError("use strictly increasing offered loads")
+    if fb.CLIENT == "native":
+        fb.build_loadgen()  # compile before setting the first request deadline
+    title = fb.opt("profile", "tuned") == "title"
+    if title and name in ("cpu", "gpu"):
+        sys.argv.extend(
+            ["--engine-request=referee/requests/title-only.json", '--engine-bm25={"k1":1.2,"b":0.75}']
+        )
+    elif title and name != "cross":
+        raise ValueError("title control requires cpu, gpu or cross")
     dataset = fb.opt("dataset", "esci-sample")
     depths = list(map(int, fb.opt("depths", "2000").split(",")))
     repeats = int(fb.opt("repeats", "3"))
@@ -179,26 +205,34 @@ def run():
                 for b in bodies[:100]:
                     fb._post(url, b, j)
             scores, digest = quality(ds, url, body, n)
-            result = dict(
-                target=name,
-                revision=rev,
-                source_tree=subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip(),
-                load_client=fb.CLIENT,
-                dataset=dataset,
-                products=len(ds.catalogue),
-                depth=depth,
-                client=client,
-                server=server,
-                seconds=fb.DURATION,
-                repeats=repeats,
-                sla=sla,
-                quality=scores,
-                digest=digest,
-                flags=sys.argv[1:],
-                runs=[],
-                capacity=None,
-                trace=hashlib.sha256(json.dumps(texts).encode()).hexdigest(),
-            )
+            result = {
+                "target": name,
+                "profile": "title" if title else "tuned",
+                "complete": False,
+                "rates": fb.RATES,
+                "digest_format": "ranked ids and scores",
+                "client_build": fb._LOADGEN.get("binary_sha256"),
+                "warm": fb.opt("warm", "1"),
+                "revision": rev,
+                "source_tree": subprocess.check_output(
+                    ["git", "rev-parse", "HEAD^{tree}"], text=True
+                ).strip(),
+                "load_client": fb.CLIENT,
+                "dataset": dataset,
+                "products": len(ds.catalogue),
+                "depth": depth,
+                "client": client,
+                "server": server,
+                "seconds": fb.DURATION,
+                "repeats": repeats,
+                "sla": sla,
+                "quality": scores,
+                "digest": digest,
+                "flags": sys.argv[1:],
+                "runs": [],
+                "capacity": None,
+                "trace": hashlib.sha256(json.dumps(texts).encode()).hexdigest(),
+            }
             path = Path(fb.opt("out", "results/matched")) / f"{name}-{depth}.json"
             path.parent.mkdir(parents=True, exist_ok=True)
             print(name, depth, scores["mean"], flush=True)
@@ -208,6 +242,17 @@ def run():
             for rate in fb.RATES:
                 for rep in range(repeats):
                     r = fb.load(url, bodies, rate, fb.DURATION, client)
+                    r["sample_count"] = len(r["samples"])
+                    # A successful HTTP status alone does not establish a valid result.
+                    for i, count, *_ in r["samples"]:
+                        response = json.loads((fb.WORK / f"{int(rate)}-{i}.json").read_bytes())
+                        if (
+                            count > depth
+                            or response.get("timed_out")
+                            or response.get("_shards", {}).get("failed")
+                            or response.get("root", {}).get("errors")
+                        ):
+                            raise RuntimeError("partial or invalid sampled response")
                     for key in ("samples", "records"):
                         r.pop(key, None)
                     r["pass"] = passed(r, sla) and r["sent"] == int(rate * fb.DURATION)
@@ -220,6 +265,8 @@ def run():
                     break
                 result["capacity"] = rate
                 path.write_text(json.dumps(result))
+            result["complete"] = True
+            path.write_text(json.dumps(result))
     finally:
         fb.stop(proc)
 
