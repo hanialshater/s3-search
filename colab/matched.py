@@ -119,7 +119,7 @@ def passed(r, sla):
     )
 
 
-def quality(ds, url, body, n):
+def quality(ds, url, body, n, recall_ks=None):
     # Only training judgments. Search the real HTTP endpoint at the measured depth.
     fit = ds.fit.drop_duplicates("query_id").sort_values("query_id").sample(frac=1, random_state=481)
     labels = loader.fit_judgments(ds)
@@ -149,7 +149,7 @@ def quality(ds, url, body, n):
             ).encode()
         )
         runs[int(row.query_id)] = ids
-    scores = metrics.score_run(runs, {q: labels[q] for q in runs}, recall_ks=(fb.K,))
+    scores = metrics.score_run(runs, {q: labels[q] for q in runs}, recall_ks=recall_ks or (fb.K,))
     return scores, signature.hexdigest()
 
 
