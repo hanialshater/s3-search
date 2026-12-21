@@ -240,4 +240,4 @@ Keep the previous 0.1 alias field weight, 0.3 query boost and 10% DF ceiling.
 
 | Id | Item | Status | Claimed |
 |---|---|---|---|
-| SIRA4 | Add assistant proposals and key-free replay | claimed | Codex 2026-12-21 |
+| SIRA4 | Add assistant proposals and key-free replay | [done](../colab/S3-SIRA-Embedded.ipynb) | |

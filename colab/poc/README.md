@@ -79,3 +79,18 @@ and this does not establish capacity, tail latency under load or latency at matc
 The live mode replaces the query proposals with local Qwen output and adds one fresh
 model call per query per engine and index to measure actual miss latency. Full mode
 also generates document proposals offline. Neither GPU mode was measured on this host.
+
+## Embedded assistant replay
+
+[Open the notebook](https://colab.research.google.com/github/hanialshater/s3-search/blob/bench/sira-colab/colab/S3-SIRA-Embedded.ipynb).
+Use a fresh high-RAM Colab runtime and Run all. No inference credentials or model weights
+are required. The notebook embeds the decisions and exports products.csv and queries.csv
+with raw phrases and filtered terms. Enable NGRAMS for the additional BM25X comparisons.
+
+This is a separate development experiment with 240 fit queries, seeded positions 25–264.
+It retains the original 120 and adds the next 120. The catalogue vocabulary was frozen in
+c6397c0 before the new queries in 5b83da7. The assistant supplied 360 shared title rules
+and reviewed 60 additional products sampled from rule misses with seed 2026. Individual
+proposals were supplied for 53. Of 33,127 products with proposals, 25,694 kept at least
+one alias. Of 225 queries with proposals, 224 changed on each index. No model generated
+unique descriptions for the entire catalogue. Treat the results as exploratory.
