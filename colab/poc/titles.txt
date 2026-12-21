@@ -1,0 +1,113 @@
+stainless steel|inox
+heavy duty|rugged reinforced
+long sleeve|long sleeved
+short sleeve|short sleeved
+living room|lounge family room
+screen protector|display guard
+remote control|remote controller
+home office|work from home
+wall art|wall decor
+non slip|anti skid
+water bottle|drink container
+wall mount|wall bracket
+party favors|goodie bag fillers
+party decorations|party decor
+bed frame|bed base
+face mask|face covering
+night light|nightlight
+throw pillow|accent cushion
+action figure|collectible figurine
+cell phone|mobile telephone
+high waist|high rise
+wall decor|wall decoration
+case cover|protective shell
+slim fit|fitted
+nail polish|nail lacquer
+double sided|two sided
+protective case|protective cover
+color changing|multicolor
+gift card|gift voucher
+water resistant|splash resistant
+led strip|tape lighting
+assorted colors|mixed colours
+area rug|floor carpet
+anti slip|non skid
+self adhesive|peel and stick
+long lasting|extended wear
+coffee mug|coffee cup
+strip lights|light tape
+heat resistant|heatproof
+extension cord|power extension cable
+pillow covers|cushion covers
+dark grey|dark gray
+reading glasses|readers
+leak proof|leakproof
+touch screen|touchscreen
+wireless earbuds|cordless earphones
+carrying case|travel pouch
+card holder|card organizer
+extra large|oversized
+light bulb|lamp bulb
+phone case|mobile protective cover
+high waisted|high rise
+dry erase|whiteboard
+noise cancelling|noise reduction
+storage bag|organizer pouch
+security camera|surveillance cam
+skin care|skincare
+mattress foundation|bed base
+stud earrings|ear studs
+height adjustable|variable height
+spaghetti strap|thin strap
+coffee maker|coffee brewer
+low profile|slim
+multi purpose|versatile
+cup holder|drink holder
+light bulbs|lamp bulbs
+wedding band|wedding ring
+table lamp|desk light
+quick dry|fast drying
+floral print|flower pattern
+starter kit|beginner set
+bluetooth headphones|wireless headset
+light blocking|blackout
+board game|tabletop game
+flat iron|hair straightener
+picture frame|photo holder
+body wash|shower gel
+storage box|organizer bin
+table cloth|tablecloth
+running shoe|athletic sneaker
+double wall|dual layer
+battery operated|battery powered
+room decor|room decorations
+vacuum cleaner|hoover
+sneakers|athletic shoes
+hoodie|hooded sweatshirt
+sweatpants|joggers
+sunglasses|sun glasses
+handbag|purse
+backpack|rucksack
+sofa|couch
+duvet|comforter
+blanket|throw
+faucet|tap
+trash can|garbage bin
+flashlight|handheld torch
+laptop|notebook computer
+headphones|headset
+charger|power adapter
+wallpaper|wall covering
+poster|wall print
+sweater|pullover
+diapers|nappies
+dog|canine
+cat|feline
+baby|infant
+toddler|little kid
+kids|children
+bicycle|bike
+automotive|car
+bookshelf|bookcase
+outdoor|outside
+shampoo|hair cleanser

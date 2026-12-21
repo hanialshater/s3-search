@@ -218,3 +218,14 @@ expansions improve mean fit nDCG@10 over unexpanded BM25F, falsified by a nonpos
 Use identical catalogues, query IDs and frozen expansions across engines. No test judgments.
 
 [SIRA pilot and GPU replay](SIRA.md). Referee fast passed 244 with one skip after installing CPU Torch. Eight benchmark tests passed.
+
+## Assistant-generated vocabulary POC
+
+| Id | Item | Status | Claimed |
+|---|---|---|---|
+| SIRA2 | Freeze title alias rules before inspecting queries, then query expansions before scoring | claimed | Codex |
+
+Referee fast passed 244 with 1 skip. Use all 48,639 products, seeded fit query positions
+25–144 (seed 481), no test labels. Test document and query expansion separately and together.
+Prediction before scoring: combined expansion improves S3 nDCG@10, falsified at delta <= 0.
+Keep the previous 0.1 alias field weight, 0.3 query boost and 10% DF ceiling.
