@@ -1,0 +1,247 @@
+women|womens ladies
+womens|women ladies
+men|mens
+mens|men
+t shirt|tee tshirt
+tshirt|tee t shirt
+gown|dress
+pants|trousers
+trousers|pants
+pant|trousers
+jeans|denim pants
+leggings|stretch pants
+sneaker|trainer
+shoe|footwear
+boot|footwear
+sandals|footwear
+slippers|house shoes
+swimsuit|swimwear bathing suit
+bikini|swimwear
+pajamas|sleepwear
+underwear|undergarments
+bra|brassiere
+socks|hosiery
+sleeveless|no sleeves
+shorts|short pants
+relaxed fit|loose fit
+plus size|extended sizes
+faux leather|synthetic leather
+genuine leather|real leather
+faux|imitation
+artificial|synthetic
+gray|grey
+grey|gray
+navy blue|dark blue
+beige|tan
+assorted|variety
+multicolor|multi color
+transparent|clear
+round|circular
+mini|miniature
+compact|small
+lightweight|light weight
+waterproof|water resistant
+cordless|wire free
+rechargeable|recharge
+folding|foldable
+foldable|folding
+adhesive|sticky
+reusable|multiple use
+disposable|single use
+wooden|wood
+wood|wooden
+aluminum|aluminium
+steel|metal
+handmade|handcrafted
+handcrafted|handmade
+usa|united states
+ounce|oz
+pcs|pieces
+diy|do it yourself
+multipack|multi pack
+bundle|set
+gift|present
+gifts|presents
+christmas|xmas
+xmas|christmas
+birthday|bday
+wedding|bridal
+halloween|spooky
+costume|dress up
+cosplay|costume
+decor|decoration
+decorative|decor
+floral|flower
+flower|floral
+necklace|neck jewelry
+pendant|jewelry
+bracelet|wrist jewelry
+earrings|ear jewelry
+jewelry|jewellery
+sterling silver|925 silver
+wristwatch|watch
+watch band|watch strap
+watch strap|watch band
+smartwatch|smart watch
+wallet|billfold
+purse|handbag
+tote|carry bag
+duffel|duffle
+duffle|duffel
+luggage|baggage
+suitcase|luggage
+crossbody|cross body
+makeup|cosmetics
+lipstick|lip color
+mascara|eyelash makeup
+eyeliner|eye liner
+eyeshadow|eye shadow
+moisturizer|moisturiser
+moisturizing|hydrating
+hydrating|moisturizing
+sunscreen|sun protection
+face cream|facial moisturizer
+hair dryer|blow dryer
+hairbrush|hair brush
+perfume|fragrance
+cologne|fragrance
+scented|fragrance
+unscented|no scent
+soap|cleanser
+razor|shaving
+toothbrush|dental care
+toothpaste|oral care
+vitamin|nutrient
+dietary supplement|nutrition supplement
+multivitamin|vitamin supplement
+non gmo|non genetically modified
+workout|exercise
+exercise|workout
+fitness|exercise
+gym|fitness
+dumbbells|hand weights
+resistance bands|exercise bands
+yoga mat|exercise mat
+bike|bicycle
+cycling|biking
+car|automobile
+vehicle|automotive
+truck|automotive
+motorcycle|motorbike
+tire|tyre
+tires|tyres
+windshield|windscreen
+key fob|remote key
+floor mats|floor liners
+adapter|adaptor
+adaptor|adapter
+cable|cord
+extension cable|extension lead
+power cord|power cable
+earbuds|earphones
+earphones|earbuds
+microphone|mic
+speaker|loudspeaker
+smartphone|mobile phone
+iphone|apple smartphone
+ipad|apple tablet
+macbook|apple notebook
+airpods|apple earphones
+tv|television
+television|tv
+wifi|wireless network
+wi fi|wifi
+router|networking
+ssd|solid state drive
+hard drive|hard disk
+flash drive|thumb drive
+power bank|portable charger
+printer ink|ink cartridge
+ink cartridge|printer ink
+camera tripod|camera stand
+gamepad|game controller
+playstation|sony gaming
+xbox|microsoft gaming
+video game|gaming
+board games|tabletop games
+toy|plaything
+toys|playthings
+stuffed animal|plush toy
+building blocks|construction toys
+dollhouse|doll house
+bookcase|bookshelf
+shelf|shelving
+cabinet|storage
+drawer organizer|drawer divider
+organizer|organiser
+storage bins|storage containers
+armchair|chair
+couch|sofa
+ottoman|footstool
+nightstand|bedside table
+pillowcase|pillow cover
+pillowcases|pillow covers
+comforter|bedding
+bedspread|bed cover
+bed sheets|bedding
+mattress|bedding
+curtains|drapes
+drapes|curtains
+blackout|light blocking
+lamp|lighting
+chandelier|ceiling light
+lightbulb|light bulb
+wall clock|timepiece
+bathroom|bath
+bathtub|bath tub
+towel|towelling
+showerhead|shower head
+soap dispenser|soap pump
+toilet paper|bath tissue
+detergent|cleaning agent
+trash|garbage
+garbage|trash
+frying pan|skillet
+skillet|frying pan
+cookware|cooking utensils
+bakeware|baking supplies
+cutlery|flatware
+mug|cup
+tumbler|drinking cup
+teapot|tea pot
+refrigerator|fridge
+fridge|refrigerator
+barbecue|bbq
+bbq|barbecue
+grilling|barbecue
+patio|outdoor
+camping|outdoors
+hiking|trekking
+gardening|garden
+planter|plant pot
+flowerpot|plant pot
+watering can|sprinkling can
+scissors|shears
+screwdriver|screw driver
+wrench|spanner
+pliers|hand tool
+toolbox|tool box
+glue|adhesive
+adhesive tape|sticky tape
+marker|marking pen
+notebook paper|writing paper
+coloring book|colouring book
+cookbook|recipe book
+paperback|softcover
+hardcover|hardback
+manual|guide
+puppy|dog
+kitten|cat
+aquarium|fish tank
+stroller|pushchair
+pacifier|dummy
+infant|baby
+newborn|infant
+children|kids
+child|kid
+teen|teenager
