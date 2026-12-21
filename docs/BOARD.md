@@ -194,3 +194,9 @@ At a fixed passing load reject a candidate with over 5% median p99 regression or
 GPU results and production speedups remain open until measured.
 
 [CPU run and checks](MATCHED.md). GPU comparison and regression gate remain open. No change to main.
+
+| Id | Item | Status | Claimed |
+|---|---|---|---|
+| M3 | Retire the opt-in R4 loop, preserve default serving and verify parity | claimed | Codex |
+
+Before M3, referee fast passed 226 with 2 skips. Keep all three wire protocols and the native host path.
