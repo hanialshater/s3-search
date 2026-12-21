@@ -18,6 +18,10 @@ ARMS = ("baseline", "query", "document", "both")
 
 
 def data():
+    if path := os.getenv("SIRA_EMBEDDED"):
+        from colab.poc.embedded import load
+
+        return load(path)
     ds = loader.load_dataset("esci-sample")
     chosen = ds.fit.drop_duplicates("query_id").sort_values("query_id").sample(frac=1, random_state=481)
     chosen = chosen.iloc[24:144]
