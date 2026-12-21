@@ -229,3 +229,9 @@ Referee fast passed 244 with 1 skip. Use all 48,639 products, seeded fit query p
 25–144 (seed 481), no test labels. Test document and query expansion separately and together.
 Prediction before scoring: combined expansion improves S3 nDCG@10, falsified at delta <= 0.
 Keep the previous 0.1 alias field weight, 0.3 query boost and 10% DF ceiling.
+
+## SIRA3 · Query latency
+
+| Id | Item | Status | Claimed |
+|---|---|---|---|
+| SIRA3 | Separate live and cached expansion latency in Colab | claimed | Codex 2026-12-21 |
