@@ -1,8 +1,4 @@
-# R4 (S6-41) and the Rust crates on CPU: build native/s3_hostpath (the pyo3 extension, with R4's Loop) and
-# serving/native_front, run the native front's cargo tests, then hold the real Rust Loop to its contract
-# (serving/tests/test_r4.py) and run every test_gpu_process case that uses the Rust Loop or the Rust host path, with
-# no skip allowed in those steps; then the batch4 phase split (native/s3_hostpath/bench_batch4_phases.py, a timing
-# printed and kept as an artifact, never a score). Development checks only; no GPU, nothing deployed.
+# Build both native components and exercise all front protocols on CPU.
 name: rust
 
 on:
@@ -43,34 +39,29 @@ jobs:
             serving/native_front
       - name: Python requirements and maturin
         run: pip install -r requirements.txt "maturin>=1.5,<2"
-      - name: Build and install s3_hostpath (with R4's Loop)
+      - name: Build and install s3_hostpath
         run: |
           python -m maturin build --release -m native/s3_hostpath/Cargo.toml -o /tmp/hostpath-wheels
           pip install --force-reinstall --no-deps /tmp/hostpath-wheels/*.whl
-          python -c "import s3_hostpath; print(s3_hostpath.Loop)"
+          python -c "import s3_hostpath; print(s3_hostpath.HostIndex)"
           sha256sum /tmp/hostpath-wheels/*.whl native/s3_hostpath/Cargo.lock
       - name: Build and test the native front
         working-directory: serving/native_front
         run: |
           cargo build --release --locked
           cargo test --release --locked
-      - name: "r4 loop: the Loop's contract on PyLoop and the Rust Loop (no skips)"
-        run: |
-          python -m pytest -v -rs -p no:cacheprovider -o faulthandler_timeout=120 serving/tests/test_r4.py | tee /tmp/r4-loop.txt
-          if grep -q SKIPPED /tmp/r4-loop.txt; then echo "a test was skipped"; exit 1; fi
-      - name: "r4 serving: test_gpu_process on the Rust Loop and host path (no skips)"
+      - name: Test every serving protocol and host path (no skips)
         env:
-          PYTHONPATH: .github/ci
           S3_NATIVE_FRONT_BIN: ${{ github.workspace }}/serving/native_front/target/release/s3-native-front
         run: |
-          python -m pytest -v -rs -p no:cacheprovider -p r4_select -o faulthandler_timeout=120 --durations=10 \
-            serving/tests/test_gpu_process.py | tee /tmp/r4-serving.txt
-          if grep -q SKIPPED /tmp/r4-serving.txt; then echo "a test was skipped"; exit 1; fi
-      - name: "hostpath batch4: the Rust kind 4 writer and R4d's split against binproto.batch4 and golden4 (no skips)"
+          python -m pytest -v -rs -p no:cacheprovider -o faulthandler_timeout=120 --durations=10 \
+            serving/tests/test_gpu_process.py | tee /tmp/serving.txt
+          if grep -q SKIPPED /tmp/serving.txt; then echo "a test was skipped"; exit 1; fi
+      - name: "hostpath batch4: the Rust kind 4 writer and phase split against binproto.batch4 and golden4 (no skips)"
         run: |
           python -m pytest -v -rs -p no:cacheprovider engine/tests/test_hostpath_batch4.py | tee /tmp/b4.txt
           if grep -q SKIPPED /tmp/b4.txt; then echo "a test was skipped"; exit 1; fi
-      - name: "batch4 phase split (R4c/R4d, development only): deep and faceted replies, batches of 10 and 64"
+      - name: "batch4 phase split (development only): deep and faceted replies, batches of 10 and 64"
         env:
           PYTHONPATH: ${{ github.workspace }}
         run: python native/s3_hostpath/bench_batch4_phases.py --reps=300 --out=/tmp/batch4-phases.json

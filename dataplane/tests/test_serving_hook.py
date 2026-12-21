@@ -2,7 +2,7 @@
 a refresh makes stored upserts visible as a delta segment, and the result equals a rebuild."""
 from __future__ import annotations
 
-from pathlib import Path
+import json
 
 from dataplane.freshness import compare_responses
 from dataplane.tests.conftest import MAPPING, make_catalogue
@@ -13,6 +13,7 @@ def test_refresh_hook_adds_a_delta(tmp_path):
     from engine.api import Index
     from dataplane.indexer import build
     from serving.config import ServingConfig
+    from serving.encode import encode
     from serving.manager import ManagedIndex
     from serving.metrics import standard
     from serving.ports import default_ports
@@ -32,7 +33,7 @@ def test_refresh_hook_adds_a_delta(tmp_path):
         assert res["refreshed"] and res["added"] == 1 and res["segments"] == 2 and mi.pending_upserts == 0
         assert mi.index is before                                          # in place, no swap
         req = {"query": {"match": {"product_title": "deluxe"}}}
-        assert [h["_id"] for h in mi.search(req)[0]["hits"]["hits"]] == ["NEW"]
+        assert [h["_id"] for h in json.loads(encode(mi.search(req)[0]))["hits"]["hits"]] == ["NEW"]
         store = mi._get_store()
         fresh = Index.from_segment(build(store, None, tmp_path / "rebuild"))
         for q in ({"query": {"match": {"product_title": "lamp"}}, "size": 50},
