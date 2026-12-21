@@ -179,3 +179,16 @@ before any work). The JSON request stays the wire format; the DSL is a client of
 | S10-3 | `pt.Experiment` over at least three engine pipelines on ESCI-sample's fit queries, on CPU (judgments of the fit split only, through `referee/loader.py`) | architect | open | |
 | S10-4 | The compiler: a chain of engine stages (`retrieve % k >> rerank`, filters, fusion) into one batched engine request, with results identical to the DataFrame path | architect | open | |
 | S10-5 | Its speed on an A100 against the DataFrame path and the hand-written JSON request (needs a GPU run within the round's cost target) | architect | open | |
+
+## Matched retrieval and serving cleanup (2026-12-21)
+
+| Id | Item | Status | Claimed |
+|---|---|---|---|
+| M1 | Matched HTTP load, quality gates and Colab replay | claimed | Codex |
+| M2 | Consolidate native serialization and check parity | claimed | Codex |
+
+Pre-change referee fast at 575ddcd passed 226 with 2 skips. Development hypotheses before measurement:
+the tuned CPU engine and OpenSearch cross_fields will differ by under 0.02 absolute nDCG@10 on the sample
+(falsified at or above 0.02). The shared formatter will preserve every golden byte (any difference fails).
+At a fixed passing load reject a candidate with over 5% median p99 regression or lower sustainable rate.
+GPU results and production speedups remain open until measured.
