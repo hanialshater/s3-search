@@ -232,6 +232,7 @@ def result_digest(raw: bytes) -> tuple[int, str]:
     return len(hits_of(d)), hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()
 
 
+WORK = Path("/content")
 SAMPLES = "/content/fair-samples"
 PROFILE_RATES = [float(x) for x in opt("profile", "").split(",") if x]   # rates at which py-spy records the server
 
@@ -503,7 +504,7 @@ def load(url, bodies, rate, duration, client_cpus):
         return _merge(_load_native(url, bodies, rate, duration, client_cpus, t0), rate, duration, client_cpus)
     procs, outs = [], []
     for p in range(len(client_cpus)):
-        out = f"/content/fair-client-{p}.json"
+        out = f"{WORK}/fair-client-{p}.json"
         outs.append(out)
         pr = mp.Process(target=_client_proc, args=(p, len(client_cpus), url, bodies, rate, duration, t0, out,
                                                    client_cpus[p]))
@@ -511,6 +512,8 @@ def load(url, bodies, rate, duration, client_cpus):
         procs.append(pr)
     for pr in procs:
         pr.join(duration + TIMEOUT_S + 120)
+        if pr.exitcode != 0:
+            raise RuntimeError(f"load worker failed or timed out: {pr.exitcode}")
     return _merge([json.load(open(out)) for out in outs], rate, duration, client_cpus)
 
 
@@ -544,7 +547,7 @@ def _merge(parts, rate, duration, client_cpus):
     if any("records" in d for d in parts):
         res["records"] = [d["records"] for d in parts if "records" in d]
     elif any("records_part" in d for d in parts):          # aiohttp: its processes' records, as one file
-        comb = f"/content/fair-records-{int(rate)}-aiohttp.csv"
+        comb = f"{WORK}/fair-records-{int(rate)}-aiohttp.csv"
         with open(comb, "w") as fo:
             for k, d in enumerate(p for p in parts if "records_part" in p):
                 lines = open(d["records_part"]).read().splitlines(True)
@@ -755,7 +758,7 @@ def build_native_front() -> dict:
     return info
 
 
-def engine_target(ds, server_cpus):
+def engine_target(ds, server_cpus, device="cuda"):
     """--engine-bm25: the index's BM25 parameters, a JSON object or a file (default the tuned bm25f-tuned.bm25.json);
     --engine-request: the request template file (default the tuned BM25F request; title-only.json for the parity
     runs). A different --engine-bm25 builds its own index (its own serve dir)."""
@@ -783,7 +786,7 @@ def engine_target(ds, server_cpus):
                        check=True)
     build_s = time.time() - t0
     env = {**os.environ, "S3_SERVING_CACHE": "0", "S3_SERVING_MAX_BATCH": opt("max-batch", "64"),
-           "S3_SERVING_MAX_WAIT_MS": opt("max-wait-ms", "2"), "S3_SEARCH_DEVICE": "cuda",
+           "S3_SERVING_MAX_WAIT_MS": opt("max-wait-ms", "2"), "S3_SEARCH_DEVICE": device,
            # S6-22s: the GPU processes' own batch window and cap (--max-wait-ms and --max-batch reach only the
            # in-process scheduler, not the K-process layout; plat-m20)
            "S3_SERVING_GPU_BATCH_WAIT_MS": opt("gpu-batch-wait-ms", "0"), "S3_SERVING_GPU_MAX_BATCH": opt("gpu-max-batch", "64"),
@@ -812,7 +815,7 @@ def engine_target(ds, server_cpus):
         say("engine: CUDA MPS daemon started")
     port = free_port()
     cmd = ["taskset", "-c", ",".join(map(str, server_cpus)), sys.executable, "-m", "serving", "--data-dir",
-           str(SERVE_DIR), "--device", "cuda", "--preload", "esci", "--port", str(port)]
+           str(SERVE_DIR), "--device", device, "--preload", "esci", "--port", str(port)]
     proc = subprocess.Popen(cmd, env=env, stdout=open(LOG, "w"), stderr=subprocess.STDOUT,
                             start_new_session=True)
     try:
@@ -824,7 +827,7 @@ def engine_target(ds, server_cpus):
     if WORKERS > 1:                                          # every worker loaded, not only the first (/readyz says)
         wait_until(lambda: http_json("GET", f"http://localhost:{port}/readyz", timeout=5).get("workers_ready", 0)
                    >= WORKERS, f"{WORKERS} workers loaded", 1800, proc=proc, log=LOG)
-    say(f"engine: serving on cuda (index built in {build_s:.0f} s; query cache off, max_batch "
+    say(f"engine: serving on {device} (index built in {build_s:.0f} s; query cache off, max_batch "
         f"{env['S3_SERVING_MAX_BATCH']}, max_wait {env['S3_SERVING_MAX_WAIT_MS']} ms, workers {WORKERS}, "
         f"columns {COLUMNS}, fronts {FRONTS}, gpu processes {GPUS}; log {LOG})")
     tmpl = json.loads(Path(opt("engine-request", "referee/requests/bm25f-tuned.json")).read_text())

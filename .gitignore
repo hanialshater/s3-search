@@ -9,3 +9,6 @@ results.json
 
 # Claude Code subagent worktrees (local only)
 .claude/worktrees/
+
+# Local Rust builds
+target/
